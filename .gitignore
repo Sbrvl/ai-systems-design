@@ -1,1 +1,9 @@
 .env
+
+# Pipeline output folders — generated per run, not committed
+upwork/
+ideas/
+calls/
+
+# Firecrawl cache
+.firecrawl/

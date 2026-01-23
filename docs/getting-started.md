@@ -16,7 +16,7 @@ By the end you'll have a folder under `upwork/` with a proposal you could (in pr
 - This repo cloned
 - Claude Code open in this directory
 - ~10 minutes
-- No external accounts (Firecrawl auth is only needed for live web research, not for this tutorial)
+- Miro and Notion connected — if not yet, follow the [Setup section in the README](../README.md#setup) first (5 minutes)
 
 ## Step 1 — Verify the toolkit loaded
 

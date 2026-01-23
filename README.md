@@ -4,13 +4,66 @@ A workspace for designing AI systems and presenting them to leads with consultin
 
 Skills are installed globally in `~/.claude/skills/` and mirrored project-local in `.claude/skills/`. Invoke by name (`/miro-diagram`, `/ce-plan`, `/ask-the-board`) or let Claude auto-trigger by context.
 
-> **New here?** Read [docs/getting-started.md](./docs/getting-started.md) — runs you through your first pipeline in 10 minutes.
+> **New here?** Do the [Setup](#setup) section below first (5 min), then read [docs/getting-started.md](./docs/getting-started.md) — runs you through your first pipeline in 10 minutes.
 >
 > **Forgot which skill does what?** See [docs/skills-catalog.md](./docs/skills-catalog.md) — all 208 skills categorized by decision.
 >
 > **Need a workflow sequence?** See [docs/workflows/](./docs/workflows/) — the 4 pipelines with exact skill order.
 >
 > **Looking up past systems?** See [docs/systems/](./docs/systems/) — portfolio database. `/log-system` adds entries (auto-detects from pipeline runs); `/find-system` queries by client, stack, category, or vague similarity.
+
+---
+
+## Setup
+
+Do this once before running any pipeline. Miro and Notion connect through [claude.ai](https://claude.ai). Firecrawl is a CLI install. No config files to edit.
+
+### Connect Miro
+
+**What it's for:** Miro is the visual deliverable layer. Every time a pipeline finishes designing a system, Claude builds the architecture diagram directly on a Miro board — components, data flow, AI layer boundaries, all laid out. That board is what you screen-record for your Loom and what you send to the client as proof you've thought the system through. Without this connection, you get text descriptions only; with it, you get a shareable board the client can open and explore.
+
+1. Go to [claude.ai](https://claude.ai) and sign in with the same account you use with Claude Code.
+2. Click your profile picture (bottom-left) → **Settings** → **Integrations**.
+3. Find **Miro** → click **Connect**.
+4. Authorize with your Miro account and click **Allow**.
+
+**Verify:** In Claude Code, type `List my Miro boards`. You should see your boards listed.
+
+### Connect Notion
+
+**What it's for:** Notion is the client record layer. After every Upwork application, Claude automatically creates a row in the Upwork database with three things attached: the full client document (the written report), the Loom bullet points (your talking script), and the Miro board link. This means every application is logged, searchable, and ready to hand off — you never lose track of what you sent to whom. There's also a daily metric tracker database where Claude logs how many applications went out each day.
+
+1. On [claude.ai](https://claude.ai) → **Settings** → **Integrations**.
+2. Find **Notion** → click **Connect**.
+3. Authorize with your Notion account.
+4. When Notion asks which pages to grant access to, select at minimum:
+   - The **Upwork** database (one row per application)
+   - The **Upwork Application Metric Tracker** database (daily stats)
+5. Click **Allow access**.
+
+**Verify:** In Claude Code, type `Query the Upwork database in Notion and show me the most recent entry`. You should get a real row back.
+
+### Connect Firecrawl
+
+**What it's for:** Firecrawl is the research layer. When you're building a proposal for a client, you often need live data — what their competitors are doing, what people are saying on G2 or Reddit, what the job post actually signals about their stack. Firecrawl searches the web, scrapes pages that Claude can't access natively (JavaScript-heavy sites, long articles), and returns clean readable content. It runs via the `/firecrawl` skill and is triggered automatically during competitor profiling and market research phases.
+
+1. Install the CLI:
+   ```bash
+   npm install -g firecrawl-cli
+   ```
+2. Authenticate:
+   ```bash
+   firecrawl auth
+   ```
+   Follow the prompt — it opens a browser to sign in to your Firecrawl account (free tier gives 500 credits/month).
+
+**Verify:** Run `firecrawl --status`. You should see `Authenticated` and your credit balance.
+
+### If something doesn't work
+
+- **"I don't have access to Miro/Notion"** — go back to claude.ai → Integrations → disconnect and reconnect.
+- **Notion connected but Claude can't see the database** — open Notion → find the database → `...` menu → Connections → add Claude.
+- **Tools work in the browser but not in Claude Code** — make sure you're signed in with the same account on both claude.ai and Claude Code.
 
 ---
 
