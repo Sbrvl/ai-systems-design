@@ -16,8 +16,8 @@ Every AI system you've built, are building, pitched, or shelved. The compounding
 EXAMPLE FORMAT (delete this comment block once you have real entries):
 
 | 🟢 delivered | [Shopify Help Center Agent](./2026-06-09-shopify-help-center-agent.md) | Acme Apparel | rag-agent | Claude Sonnet + N | [board](https://miro.com/app/board/...) | 2026-06-09 |
-| 🟡 in-progress | [Legal Research Assistant](./2026-07-01-legal-research-assistant.md) | Westlake Law | rag-agent | Claude + Weaviate + N | [board](https://...) | 2026-07-01 |
-| 📩 bidding | [Sales Call Analyzer](./2026-07-15-sales-call-analyzer.md) | Pipedrive Co | analytics | Whisper + Claude + N | — | 2026-07-15 |
+| 🟡 in-progress | [Legal Research Assistant](./2026-07-01-legal-research-assistant.md) | Example Legal LLP | rag-agent | Claude + Weaviate + N | [board](https://...) | 2026-07-01 |
+| 📩 bidding | [Sales Call Analyzer](./2026-07-15-sales-call-analyzer.md) | Example Sales Co | analytics | Whisper + Claude + N | — | 2026-07-15 |
 -->
 
 ## Status legend

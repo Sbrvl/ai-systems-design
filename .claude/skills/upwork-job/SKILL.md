@@ -177,11 +177,11 @@ Each section in the file has: 🎯 Goal · ✅ Words to use · ⛔ Words to avoi
 
 | Client domain | Credential to use |
 |---|---|
-| Reliability / uptime / SLA-critical | "I built similar reliability constraints into AI systems at a telecom assurance company" |
-| Security / high-stakes / low-error-tolerance | "I engineered AI pipelines under strict reliability requirements in defense" |
-| Operational / safety-critical / real-time | "I built real-time AI for safety-critical operations in railway infrastructure" |
-| AI product / startup / fast iteration | "I shipped production AI systems at a Y Combinator-backed startup in San Francisco" |
-| General freelance / business AI / breadth | "I've delivered 18+ AI and software systems for businesses across industries" |
+| Reliability / uptime / SLA-critical | "<your proof point: a reliability-critical system you built>" |
+| Security / high-stakes / low-error-tolerance | "<your proof point: a high-stakes, low-error-tolerance system>" |
+| Operational / safety-critical / real-time | "<your proof point: a real-time or safety-critical system>" |
+| AI product / startup / fast iteration | "<your proof point: a fast-moving product you shipped>" |
+| General freelance / business AI / breadth | "<your proof point: breadth of delivered systems>" |
 
 Rules for the signal:
 - One sentence only — drop it mid-explanation, never as an opener
