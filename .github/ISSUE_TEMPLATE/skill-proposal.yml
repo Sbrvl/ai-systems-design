@@ -1,0 +1,21 @@
+name: Skill proposal
+description: Propose a new skill or a change to how a pipeline works
+labels: [proposal]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The decision or task this skill helps with
+    validations:
+      required: true
+  - type: textarea
+    id: trigger
+    attributes:
+      label: What would a user type when they need it?
+      description: Two or three real phrasings. These become eval cases.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What should it produce?

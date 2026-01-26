@@ -1,0 +1,42 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
+service-account*.json
+*-key.json
+.npmrc
+.pypirc
+.claude/settings.local.json
+
+# Per-user pipeline output and profile, at the project root only
+/.aisd/
+/upwork/
+/calls/
+/ideas/
+
+# Eval run output (aggregates are kept in evals/history.jsonl)
+**/evals/results/
+
+# Data dumps
+/data/
+*.dump
+
+# Tooling
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+dist/
+.astro/
+.worktrees/
+.DS_Store

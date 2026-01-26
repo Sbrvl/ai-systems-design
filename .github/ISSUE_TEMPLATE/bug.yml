@@ -1,0 +1,28 @@
+name: Bug
+description: A skill, pipeline, eval or the docs site does something wrong
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Skill, pipeline or component
+      placeholder: e.g. upwork-job, ask-the-board
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The prompt or command you ran. Remove any client or personal data first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version (claude --version) and plugin version
