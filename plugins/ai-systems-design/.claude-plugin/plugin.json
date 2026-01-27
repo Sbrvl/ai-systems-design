@@ -1,0 +1,20 @@
+{
+  "name": "ai-systems-design",
+  "displayName": "AI Systems Design",
+  "version": "0.1.0",
+  "description": "Pipelines and skills for designing AI systems for clients: scope a bid, debrief a call, pressure-test an idea, and stress-test the result with an advisor board.",
+  "author": {
+    "name": "Sbrvl",
+    "url": "https://github.com/Sbrvl"
+  },
+  "homepage": "https://github.com/Sbrvl/AI-Systems-Design",
+  "repository": "https://github.com/Sbrvl/AI-Systems-Design",
+  "license": "MIT",
+  "keywords": [
+    "ai-systems",
+    "architecture",
+    "consulting",
+    "proposals",
+    "evals"
+  ]
+}
