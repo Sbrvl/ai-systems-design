@@ -1,7 +1,9 @@
 # Pattern definitions
 
-Short definitions of the seven rungs, written for this skill. The original source is
-Anthropic's [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents).
+Short definitions written for this skill, adapted from Anthropic's
+[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents).
+The single augmented call is the building block; the five workflows are alternatives that
+can be combined; the agent is the open-ended case. The numbering is for reference only.
 
 ## 0. Single LLM call (augmented)
 
@@ -56,5 +58,6 @@ conditions and a human checkpoint for irreversible actions.
 
 ## Choosing
 
-Start at rung 0. Move up only when a measured failure on real inputs shows the lower rung
-cannot meet the bar, and the higher rung's extra cost and failure modes are acceptable.
+Start from a single call. Add a pattern only when a measured failure on real inputs shows
+the simpler design cannot meet the bar, and the pattern's extra cost and failure modes are
+acceptable. Judge each pattern on its own; using one does not justify the next.

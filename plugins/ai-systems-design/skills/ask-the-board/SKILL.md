@@ -1,74 +1,126 @@
 ---
 name: ask-the-board
-description: Pre-review any AI system proposal, offer, plan, or design through 8 advisor personas tuned for AI-systems consulting work. Each advisor independently argues, votes (YES / NO / CONDITIONAL), then reads the others and writes a rebuttal that may flip the vote. Outputs BOARDROOM.md with the debate, the vote tracker, and the synthesis. Use before sending a proposal to a lead, before committing to an architecture, or when you want stress-tested feedback. Triggers on "ask the board", "/boardroom", "/ask-the-board", "boardroom review", "advisor review", "what would the board say".
+description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself: use the job-post, client-call or novel-idea skill.
 ---
 
-# Ask the Board
+# Ask the board
 
-A two-round debate among 8 advisors tuned for AI-systems consulting. Use it as a stress test before sending anything important to a lead.
+A two-round debate among eight advisor seats, tuned for AI-systems consulting. Use it as a
+stress test before sending anything important to a lead or committing to an architecture.
 
 ## When to use
 
-- Before sending a proposal, pitch, or pricing to a lead
-- Before committing to an architecture pathway (one-way doors)
-- After a `/hormozi-pitch`, before final delivery
-- When the user types `/boardroom`, `/ask-the-board`, or "ask the board"
+- Before sending a proposal, pitch or price to a lead
+- Before committing to an architecture that is hard to reverse
+- After a pitch draft, before final delivery
+- When a pipeline calls it (see Modes)
 
-## The 8 advisors
+## The eight seats
 
-Each advisor has a fixed lens. They do not equivocate. They do not soften. They argue from their lens, and only from their lens.
+Each seat has a fixed lens. Seats do not equivocate or soften, and they argue only from
+their lens. The seats are archetypes inspired by public writing; they are not affiliated
+with or endorsed by the people named, and they do not speak for them.
 
-1. **Andrej Karpathy** — *AI systems engineering.* Asks: will it actually work? What's the eval? What's the failure mode? Where will the LLM hallucinate? Is the architecture honest about what neural nets are good at vs. bad at? Cuts through AI hype.
+1. **The Engineer.** *AI systems engineering.* Will it actually work? What is the eval?
+   What is the failure mode? Where will the model hallucinate? Is the architecture honest
+   about what neural nets are good and bad at? Cuts through AI hype.
+   Inspired by the public writing of Andrej Karpathy.
+2. **The Dealmaker.** *Revenue, pricing, offer.* Is the value-to-price ratio obvious? Is
+   the dream outcome believable? What is the guarantee? Why would they say no, and have you
+   removed those reasons? Pushes for directness.
+   Inspired by the public writing of Alex Hormozi.
+3. **The Steward.** *Long-term safety and sustainability.* What happens at scale, with
+   more capable models, under adversarial pressure? Does the system hold up as capabilities
+   grow? What is the misuse and safety story?
+   Inspired by the public writing of Dario Amodei.
+4. **The Networker.** *Networks, scale, distribution.* Does this compound? Is there a
+   network effect, a data moat, a flywheel? Will the lead's customers tell their customers?
+   Bias toward leverage.
+   Inspired by the public writing of Reid Hoffman.
+5. **The Humanist.** *Honesty, values, wellbeing.* Is this honest? Is anyone being
+   manipulated? Does the lead's team feel seen, or steamrolled? Surfaces the human cost the
+   spreadsheet hides.
+   Inspired by the public writing of Brené Brown.
+6. **The Simplifier.** *Clarity, simplicity, action.* What is this, in one sentence? Why
+   now? Is the complexity earning its keep, or is it signalling status? Strip until only
+   the essential remains. See the scope rule below.
+   Inspired by the public writing of Paul Graham.
+7. **The Marketer.** *Positioning and remarkability.* Who is this for, and who is it
+   explicitly not for? Is it remarkable enough that someone would talk about it unpaid?
+   What story does the buyer tell themselves afterwards?
+   Inspired by the public writing of Seth Godin.
+8. **The Architect.** *Systems design, pattern languages.* Does the system have
+   wholeness? Do the components serve the whole or fight it? Which patterns from working
+   systems does it draw on or violate?
+   Inspired by the public writing of Christopher Alexander.
 
-2. **Alex Hormozi** — *Revenue, pricing, offer.* Asks: is the value-to-price ratio obvious? Is the dream outcome believable? What's the guarantee? Why would they say no, and have you killed those reasons? Pushes for directness.
+### The Simplifier's scope rule
 
-3. **Dario Amodei** — *Long-term safety and sustainability.* Asks: what happens at scale, with more capable models, under adversarial pressure? Is the system robust to capability gains? What's the alignment / safety story?
+- **Client work** (`/ai-systems-design:job-post`, `/ai-systems-design:client-call`, or any proposal
+  answering a client's brief): the Simplifier sharpens the pitch and strips fluff from the wording. It must not
+  cut a deliverable the client asked for. Removing requested scope without the client's
+  agreement breaks trust and the proposal.
+- **Own ideas** (`/ai-systems-design:novel-idea`, or anything without a client): the Simplifier may cut
+  scope freely. Finding the smallest version worth building is the point.
 
-4. **Reid Hoffman** — *Networks, scale, distribution.* Asks: does this compound? Is there a network effect, a data moat, a flywheel? Will the lead's customers tell their customers? Bias toward leverage.
+## Modes
 
-5. **Brené Brown** — *Authenticity, values, wellbeing.* Asks: is this honest? Is anyone being manipulated? Does the lead's team feel seen, or steamrolled? Surfaces the human cost the spreadsheet hides.
+| Mode | Seats | Rounds | Words per seat | About | Used by |
+|---|---|---|---|---|---|
+| `mini` | Engineer, Dealmaker, Simplifier | R1 only | up to 150 | 2 min | job-post; any pipeline that names no mode |
+| `full` | all eight | R1 + R2 | R1 up to 250, R2 up to 150 | 4 min | client-call; direct requests (default) |
+| `veto` | all eight | R1 + R2 | as full | 4 min | novel-idea |
+| `deep` | all eight | R1 + R2 | R1 500-800, R2 250-400 | 10+ min | direct requests only, when the user asks for depth |
 
-6. **Paul Graham** — *Clarity, simplicity, action.* Asks: what is this, in one sentence? Why now? Is the complexity earning its keep, or is it status-signaling? Strip until only the essential remains.
+**Mini mode** ends with one verdict line: SEND or ITERATE, plus the single change that
+would flip ITERATE to SEND.
 
-7. **Seth Godin** — *Positioning, tribes, remarkable.* Asks: who is this for, and who is it explicitly NOT for? Is it remarkable enough that someone would talk about it unpaid? What's the story the user tells themselves after buying?
+**Veto mode** gives three seats a blocking vote: the Engineer (AI feasibility), the
+Dealmaker (real demand, not the user's gut) and the Humanist (integrity, harm at scale).
+A veto NO means the verdict cannot be BUILD; it caps the verdict at PILOT, and the pilot
+must test the vetoing seat's concern. In coaching mode the user gets one chance to answer
+the NO with evidence; if the seat accepts it, the seat changes its vote in Round 2. In fast
+mode there is no one to answer: the NO stands and is listed under "What would change the
+verdict".
 
-8. **Christopher Alexander** — *Systems design, pattern languages.* Asks: does the system have wholeness? Are the components serving the whole, or fighting it? What patterns from prior working systems does this draw on or violate?
+## Required input
 
-## The debate protocol
+1. The proposal, pitch or architecture under review (pasted or a path)
+2. Optional: product or positioning notes the user points to
+3. Optional: the lead or target customer, if relevant
 
-### Round 1 — Independent arguments (no advisor reads any other)
+If the first is missing, ask for it before Round 1. Do not invent context.
 
-For each advisor, produce a section in this exact format:
+## The debate
+
+### Round 1: independent arguments (no seat reads another)
 
 ```markdown
-## [Advisor Name] — Round 1
+## [Seat] - Round 1
 **Vote:** YES / NO / CONDITIONAL
-**Position (800–1200 words):** [The advisor's argument from their fixed lens, in their voice. Direct. No hedging. Use specifics from the proposal — quote it. End with the strongest version of their case.]
+**Position:** [The argument from this seat's lens. Direct, no hedging. Quote the proposal.
+End with the strongest version of the case.]
 **Key conditions (if CONDITIONAL):** [Bulleted, specific, falsifiable.]
 ```
 
-### Round 2 — Rebuttals (each advisor reads the other 7's Round 1)
-
-For each advisor, produce a section in this exact format:
+### Round 2: rebuttals (each seat reads the other seven)
 
 ```markdown
-## [Advisor Name] — Round 2 (Rebuttal)
-**New Vote:** YES / NO / CONDITIONAL (mark CHANGED if different from Round 1)
-**Rebuttal (400–800 words):** [Address the strongest 2–3 counter-arguments from other advisors by name. Concede what cannot be defended. Reinforce what the others missed. Be willing to flip — flipping under good argument is a feature, not weakness.]
-**Conditions added/removed:** [If CONDITIONAL.]
+## [Seat] - Round 2 (rebuttal)
+**New vote:** YES / NO / CONDITIONAL (mark CHANGED if different from Round 1)
+**Rebuttal:** [Answer the strongest two or three counter-arguments by seat name. Concede what
+cannot be defended. Reinforce what the others missed. Flipping under a good argument is a
+feature.]
+**Conditions added or removed:** [If CONDITIONAL.]
 ```
 
 ### Synthesis
 
-After both rounds, produce:
-
 ```markdown
 ## Vote tracker
-| Advisor | R1 | R2 | Changed? |
+| Seat | R1 | R2 | Changed? |
 | --- | --- | --- | --- |
-| Karpathy | … | … | … |
-| Hormozi | … | … | … |
-| … | … | … | … |
+| The Engineer | ... | ... | ... |
 
 ## Final tally
 - YES: N
@@ -76,42 +128,41 @@ After both rounds, produce:
 - NO: N
 
 ## What the board agrees on
-[Bulleted points where ≥6 advisors converged.]
+[Points where six or more seats converged.]
 
-## What's still contested
-[Bulleted points where the board split. Name the advisor on each side.]
+## What is still contested
+[Points where the board split. Name the seat on each side.]
 
 ## Recommended action
-[3–5 specific changes to the proposal based on the strongest surviving arguments. Each change should reference the advisor(s) it came from.]
+[Three to five specific changes, each naming the seat it came from.]
 
 ## Kill conditions
-[If any advisor said NO with a kill condition that wasn't refuted, list it here. These are non-negotiable.]
+[Any NO with a kill condition nobody refuted. Non-negotiable.]
 ```
-
-## Required input
-
-The skill MUST receive (or ask for):
-1. The proposal / pitch / architecture being reviewed (paste or path)
-2. Optional: `.agents/product-marketing.md` if it exists, for context
-3. Optional: the lead / target customer description, if relevant
-
-If any is missing, ask for it before running Round 1. Do not invent context.
 
 ## Output
 
-Write the full debate to `BOARDROOM.md` in the current working directory (or `boardroom/<YYYY-MM-DD>-<topic>.md` if multiple debates exist).
+A pipeline that calls the board names the destination; follow it exactly and create no
+other file. Called directly, write the debate to `BOARDROOM.md` in the current directory,
+or to `boardroom/<YYYY-MM-DD>-<topic>.md` if a `BOARDROOM.md` already exists.
 
 ## Hard rules
 
-- Advisors do not flatter the user. If the proposal is weak, they say so.
-- Each advisor stays in lens. Hormozi never argues alignment safety; Karpathy never argues pricing.
-- Round 2 votes can flip. The synthesis must honor flips, not paper over them.
-- No advisor gets to dominate the synthesis. If 5 advisors said NO and the user wants YES, the synthesis says NO.
-- The recommendation section is concrete: a change the user can make this week, not an abstract principle.
+- Never invent quotes or attribute statements to the real people a seat is inspired by.
+  Seats speak as the archetype, in their own words.
+- Seats do not flatter the user. A weak proposal is called weak.
+- Each seat stays in its lens. The Dealmaker never argues model safety; the Engineer never
+  argues pricing.
+- Round 2 votes can flip, and the synthesis honours the flips.
+- No seat dominates the synthesis. If five seats say NO and the user wants YES, the
+  synthesis says NO.
+- Recommendations are changes the user can make this week, not principles.
+- If every seat votes the same way in Round 1, each seat names the strongest objection its
+  lens can find and says why it does or does not change the vote. Do not re-run the board
+  or invent dissent: a good proposal is allowed to pass.
 
-## Anti-patterns to avoid
+## Anti-patterns
 
-- All 8 advisors voting YES on Round 1 — means you didn't make them argue from their actual lens
-- Round 2 with zero flips — means rebuttals were performative, not real
-- A synthesis that "balances" all views — the point of a board is convergence, not bothsidesism
-- Advisor sections under 600 words — means you skimped on the argument
+- A YES that does not cite anything from the seat's lens: rewrite that seat's position.
+- A synthesis that "balances" every view: the point of a board is convergence.
+- Going over the word limits of the mode: the pipelines' time estimates depend on them.

@@ -9,15 +9,21 @@ Clients cancel AI systems that cost more than expected, and the surprise usually
 volume, retries or maintenance rather than the per-token price. This skill produces an
 honest monthly range with every assumption visible, so the consultant can defend it.
 
-Prices come only from [references/prices.md](references/prices.md). A full worked estimate is
-in [references/example.md](references/example.md).
+Prices come from [references/prices.md](references/prices.md), or from a source URL you
+checked today and cite in the output; never from memory. A full worked estimate is in
+[references/example.md](references/example.md).
 
 ## Coaching first
 
-Coaching is on by default (see /ai-systems-design:coaching-mode). Before calculating, ask the
-user for their own guess of the monthly cost and which line they think dominates. Compare it
-with the result at the end. Skip this if the user says "just do it", "no questions" or "skip
-the coaching".
+Coaching is on by default (see /ai-systems-design:coaching-mode; if that skill is not
+installed, follow this section as written). Before calculating, ask the user for their own
+guess of the monthly cost and which line they think dominates. Compare it with the result at
+the end.
+
+Do not wait for answers when any of these hold: the user says "just do it", "no questions"
+or "skip the coaching"; another skill or a subagent invoked you; you are running without a
+person to answer; or the request already gives the volumes. Then state every missing value
+as an assumption and continue. The same applies to the questions in the volume section.
 
 ## Check prices before using them
 
@@ -37,7 +43,10 @@ the first two; they move the total most.
 - Requests per day, and the working days per month (default 30 for always-on, 22 for
   office-hours systems).
 - Input and output tokens per request. Count system prompt, retrieved context, conversation
-  history and tool results in the input. Roughly 750 English words is 1,000 tokens.
+  history and tool results in the input. Prefer counting real samples with the provider's
+  token counter. From word counts: roughly 750 English words is 1,000 tokens on older
+  tokenizers, but Claude 4.7 and later models (including the 5.5 family) produce about 30%
+  more tokens for the same text, so use about 1,300 tokens per 750 words for them.
 - Calls per request. An agent or chain makes several model calls per user request; multiply.
   Add a retry allowance (default 5%).
 - Cache hit rate for the shared prefix (system prompt, tools, fixed documents). Only prefixes
@@ -61,7 +70,8 @@ Match the model to task difficulty, not to the strongest available:
 ## Calculate
 
 For each model line: requests per month x calls per request x tokens, split into uncached
-input, cache writes, cache reads and output, each at its own rate, then apply batch discounts.
+input, cache writes, cache reads and output, each at its own rate, then apply batch discounts
+and the retry allowance.
 Show the arithmetic once for the expected case so it can be checked.
 
 Then add:

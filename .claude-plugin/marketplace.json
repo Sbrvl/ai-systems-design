@@ -10,7 +10,7 @@
     {
       "name": "ai-systems-design",
       "source": "./plugins/ai-systems-design",
-      "description": "The core: three pipelines (upwork-job, client-call, novel-idea), the advisor board and a systems portfolio. Prompt text only.",
+      "description": "The core: three pipelines (job-post, client-call, novel-idea), the advisor board and a systems portfolio. Prompt text only.",
       "category": "productivity",
       "tags": [
         "ai-systems",
@@ -26,7 +26,7 @@
         "repo": "tjboudreaux/cc-thinking-skills",
         "sha": "7b8fece345dfaa11773be7152ccd194589cb5437"
       },
-      "description": "Add-on by TJ Boudreaux (MIT). Mental models the pipelines use for framing: jobs-to-be-done, Socratic questioning, five whys, steel-manning, pre-mortem, second-order effects.",
+      "description": "Add-on by TJ Boudreaux (MIT). Mental models you run yourself (user-invoked only): jobs-to-be-done, Socratic questioning, five whys, steel-manning, pre-mortem. The pipelines apply the same methods inline.",
       "category": "productivity",
       "tags": [
         "add-on",

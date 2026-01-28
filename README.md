@@ -13,22 +13,39 @@ call, pressure-test an idea, and stress-test the result with an advisor board.
 /plugin install ai-systems-design@ai-systems-design
 ```
 
-The core plugin is prompt text only. Optional add-ons (thinking models, offer frameworks,
-market research, Miro, Firecrawl) are listed in the same marketplace and install one by one,
-for example `/plugin install thinking-skills@ai-systems-design`. See
-[THIRD_PARTY.md](THIRD_PARTY.md) for what each one is, its license and the pinned commit.
+The core plugin is prompt text only. Skills from a plugin are namespaced, so you call them
+as `/ai-systems-design:job-post`. Claude also picks them up from what you paste.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `/upwork-job` | Turns a pasted job post into an analysis, a client document, a diagram spec, a Loom script and a proposal |
-| `/client-call` | Turns call notes or a transcript into the real problem, an architecture, objections and a follow-up |
-| `/novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
-| `/ask-the-board` | Runs a proposal or design past eight advisor lenses, two rounds, with votes |
-| `/log-system`, `/find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
-| `/agent-pattern-ladder` | Checks an LLM architecture against the agent complexity ladder and asks what each step up buys |
-| `/cost-estimate` | Estimates monthly running cost (low, expected, high) from a dated price table |
+| `/ai-systems-design:job-post` | Turns a job or work posting, RFP or client brief into a short analysis, a cost line and a reply |
+| `/ai-systems-design:client-call` | Turns call notes or a transcript into the real problem, an architecture, objections and a follow-up |
+| `/ai-systems-design:novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
+| `/ai-systems-design:ask-the-board` | Runs a proposal or design past eight advisor archetypes, two rounds, with votes |
+| `/ai-systems-design:coaching-mode` | The shared coaching behaviour: the pipelines ask for your read before producing artifacts; say "just do it" to skip |
+| `/ai-systems-design:log-system`, `/ai-systems-design:find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
+| `/ai-systems-design:agent-pattern-ladder` | Checks each pattern in an LLM architecture against a simpler alternative and asks what it buys |
+| `/ai-systems-design:cost-estimate` | Estimates monthly running cost (low, expected, high) from a dated price table |
+
+## Add-ons
+
+The pipelines call skills from these add-ons, listed in the same marketplace. Each one is a
+whole upstream pack, so install only the ones you want, for example
+`/plugin install thinking-skills@ai-systems-design`.
+
+| Add-on | Skills in the pack | Used by |
+|---|---|---|
+| `thinking-skills` | 28 | user-invoked only: the pipelines apply the same methods inline; run these yourself for a deeper pass |
+| `hormozi-skills` | 18 | client-call, novel-idea |
+| `marketing-skills` | 53 | client-call, novel-idea (only when the market or end user is unclear) |
+| `miro` | 3 + an MCP server | drawing the diagram spec on a Miro board |
+| `firecrawl-lean` | 1 | live web research |
+
+Every pipeline completes with the core plugin alone: each step that prefers an add-on
+skill carries a short inline fallback, and uses the add-on when it is installed. See
+[THIRD_PARTY.md](THIRD_PARTY.md) for each add-on's author, license and pinned commit.
 
 ## License
 
