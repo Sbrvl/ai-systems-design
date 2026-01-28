@@ -19,7 +19,9 @@ research and sources in [research.md](research.md); anything waiting on the owne
 | grep: IPv4, phone, email, home paths, owner name | all refs | only placeholders (`user@example.com`, `/Users/name/...`) inside third-party skills |
 | manual review | original files | personal career proof points in `upwork-job`, a personal Notion database id in `scripts/track-application.sh`, one real company name in an example table. All removed before the first public commit. |
 
-Nothing needed revoking. Commits use the GitHub noreply address.
+Nothing needed revoking. The old commits carry a personal university address as author and
+committer; every commit on `oss-main` uses the GitHub noreply address instead (repo-local
+`user.email`), and the old history stays private (see [blockers.md](blockers.md)).
 
 ## Target architecture
 
@@ -29,6 +31,7 @@ plugins/ai-systems-design/
   .claude-plugin/plugin.json
   skills/<skill>/SKILL.md           9 original skills
   evals/<case>/                     native claude plugin eval suites
+evals/history.jsonl                 score history (repo root, so it never ships inside the plugin)
 tooling/                            Python 3.12 package "aisd" (uv, ruff, mypy --strict, pytest)
   aisd validate                     frontmatter, links, PII/secrets, context budget, add-on resolution
   aisd evals                        runs suites, gates thresholds, appends evals/history.jsonl, renders report

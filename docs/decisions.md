@@ -1,9 +1,10 @@
 # Decisions
 
-Each decision was put to five independent reviewers (staff engineer, product designer,
-security reviewer, a recruiter reading the repo, a skeptical user) who answered without
-seeing each other's answers. The choice below is the strongest answer after comparing them;
-dissent is recorded where it existed. Format follows a lightweight ADR: context, decision,
+Each decision was put to five reviewer personas (staff engineer, product designer, security
+reviewer, a recruiter reading the repo, a skeptical user). They are AI agents prompted with
+those roles, each answering without seeing the others. The choice below is the strongest
+answer after comparing them; dissent is recorded where it existed, and "unanimous" means
+all five personas agreed. Format follows a lightweight ADR: context, decision,
 consequences.
 
 ## D1. Publish from a clean orphan branch
@@ -11,22 +12,29 @@ consequences.
 - **Context:** history holds no secrets (gitleaks and trufflehog over all refs found one
   false positive in third-party example text), but it does hold 202 vendored third-party
   skills, informal commit messages and personal proof points.
-- **Decision:** `oss-main` is an orphan branch whose first commit contains only original
-  work with personal data removed. Every later change lands on it through a reviewed PR.
-  It replaces `main` only after the owner approves a force-push; the old history is kept as
-  a local `git bundle` and an `archive/pre-oss` tag first.
+- **Decision:** `oss-main` is an orphan branch whose first commit contains the original
+  files as they were, minus personal data (proof points, a real company name, a private
+  database id) and minus all third-party skills. Files that will not ship (the personal
+  `CLAUDE.md`, the 206-skill catalogue, the Perfect Path doc) are removed in a reviewed PR
+  so the change is visible. Every commit uses the GitHub noreply address.
+- **Publishing:** force-pushing `main` does not make the old commits unreachable on GitHub:
+  they stay fetchable by SHA and through force-push events in PR timelines. See
+  [blockers.md](blockers.md) for the two safe options.
 - **Unanimous.** `git filter-repo` was rejected: it keeps 6 commits of noise and is harder to
   audit than one clean import.
 
 ## D2. Do not vendor third-party skills
 
-- **Context:** all 202 third-party skills are MIT copies (byte-identical, mostly stale) of
+- **Context:** of 208 skills, 6 are original; the other 202 are MIT copies (byte-identical, mostly stale) of
   nine upstreams that each publish their own installable plugin. MIT would allow
   redistribution with attribution.
 - **Decision:** remove them. Our `marketplace.json` lists the upstream plugins as `github`
   sources pinned to a commit, so one `/plugin marketplace add` gives users the core plugin
   and a curated, attributed set of add-ons that update from their authors.
   `THIRD_PARTY.md` records each upstream, its license and the pinned ref.
+  Only add-ons that serve AI-systems design work are curated (thinking models, offer and
+  pitch frameworks, marketing research, Miro, Firecrawl); general developer packs such as
+  gstack and compound-engineering are better installed from their own marketplaces.
   The one upstream without a plugin (a McKinsey-style chart skill) is documented with its
   `npx skills add` command instead.
 - **Unanimous.** Consequence: the repo shows clearly what is original (6 skills, now 9)
@@ -74,8 +82,8 @@ consequences.
 - **Decision:** write suites in that native format. A typed Python CLI (`aisd`) runs the
   suite, parses `--json` output through Pydantic models (failing loudly on schema drift),
   applies per-skill thresholds and cost caps, appends to the history file and renders the
-  report the docs site reads. A deterministic tier (validation, regex graders over
-  recorded transcripts) runs on every PR at no cost.
+  report the docs site reads. Every PR runs the free tier: `claude plugin validate --strict`,
+  `aisd validate` and the unit tests. Model-backed eval runs are manual or scheduled.
 - **Unanimous.** Rejected: a custom Anthropic-SDK runner (re-implements the harness and
   cannot measure whether the skill *triggers*), promptfoo or Inspect (same gap).
 
@@ -89,12 +97,11 @@ consequences.
 ## D9. Docs site: Astro, static, on GitHub Pages
 
 - **Decision:** Astro with content collections generated from the skills and pipelines,
-  MiniSearch for search (a ~10-skill catalogue does not need a Pagefind index), and no
-  third-party requests.
-- **Dissent:** Next.js static export was the initial proposal because it is on the owner's
-  resume. Four of five reviewers chose Astro: the site is pure content, and the brief says
-  not to pick tools to name-drop. Astro ships zero client JS by default; search is the only
-  island.
+  MiniSearch built at compile time into a small JSON index (no separate Pagefind build
+  step for a ~10-skill catalogue), and no third-party requests.
+- **Dissent:** Next.js static export was the initial proposal. Four of five personas chose
+  Astro: the site is pure content and a framework should not be picked for familiarity.
+  Astro ships no client JavaScript by default; search is the only interactive island.
 
 ## D10. The systems database stays markdown
 
@@ -127,8 +134,9 @@ consequences.
 
 ## D14. Additions nobody asked for
 
-- **Plugin is pure prompt text:** no hooks, `bin/` or MCP servers, so installing it cannot
-  execute code (security reviewer).
+- **The core plugin is pure prompt text:** no hooks, `bin/` or MCP servers, so installing
+  it cannot execute code. Curated add-ons are third-party code pinned to a reviewed commit
+  and are installed separately, one by one (security reviewer).
 - **Context budget:** CI fails if the plugin's always-loaded skill descriptions exceed a
   token budget (skeptical user: "too many skills polluting context").
 - **Negative-trigger evals:** each skill gets at least one case where it must *not* fire.

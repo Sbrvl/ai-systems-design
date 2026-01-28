@@ -1,3 +1,6 @@
+> Raw research notes, written before the decisions. Where they mention four pipelines,
+> ~100 skills or Pagefind, [decisions.md](../decisions.md) supersedes them.
+
 # Design research: references for the AI-systems-design skills catalogue
 
 Date: 2026-12-19. Method: Firecrawl CLI v1.19.6 `scrape -f branding,markdown,rawHtml` on each reference, then the public CSS files those pages link were fetched and mined for custom properties, transition durations, easings, line-heights, radii and max-widths. Numbers below are measured from those files unless marked *(observed)* (read from page content) or *(proposal)*.
