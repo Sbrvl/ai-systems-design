@@ -27,6 +27,8 @@ for example `/plugin install thinking-skills@ai-systems-design`. See
 | `/novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
 | `/ask-the-board` | Runs a proposal or design past eight advisor lenses, two rounds, with votes |
 | `/log-system`, `/find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
+| `/agent-pattern-ladder` | Checks an LLM architecture against the agent complexity ladder and asks what each step up buys |
+| `/cost-estimate` | Estimates monthly running cost (low, expected, high) from a dated price table |
 
 ## License
 
