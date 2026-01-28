@@ -6,6 +6,6 @@
 
 ## Test plan
 
-- [ ] `make check` passes
+- [ ] CI is green
 - [ ] Evals run for changed skills (paste the summary table)
 - [ ] Screenshots for UI changes (light and dark)

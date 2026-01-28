@@ -6,7 +6,7 @@ body:
     id: component
     attributes:
       label: Skill, pipeline or component
-      placeholder: e.g. upwork-job, aisd validate, docs site search
+      placeholder: e.g. upwork-job, ask-the-board
     validations:
       required: true
   - type: textarea

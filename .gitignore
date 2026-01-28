@@ -5,24 +5,29 @@
 *.pem
 *.key
 *.p12
-*-key.json
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
 service-account*.json
+*-key.json
+.npmrc
+.pypirc
 .claude/settings.local.json
 
-# Per-user pipeline output and profile (see docs/pipelines)
-.aisd/
-upwork/
-calls/
-ideas/
+# Per-user pipeline output and profile, at the project root only
+/.aisd/
+/upwork/
+/calls/
+/ideas/
 
 # Eval run output (aggregates are kept in evals/history.jsonl)
 **/evals/results/
 
 # Data dumps
-*.sqlite
-*.db
+/data/
 *.dump
-*.csv
 
 # Tooling
 .venv/
