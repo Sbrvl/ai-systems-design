@@ -5,7 +5,7 @@
 | 1 | Publishing with clean history | Choose one (see below), then tell the agent. | Going public |
 | 2 | LLM eval workflow has no credential | GitHub > repo Settings > Secrets and variables > Actions > New repository secret `ANTHROPIC_API_KEY`. Create a dedicated key with a monthly spend limit at console.anthropic.com > Settings > API keys. | The `evals` workflow; until then it skips with a notice |
 | 3 | GitHub Pages source | Settings > Pages > Build and deployment > Source: GitHub Actions. | Docs site deploys |
-| 4 | Going public | Only after 1-3: Settings > General > Danger zone > Change visibility > Public. Then Settings > Code security: enable Secret scanning and Push protection. | Everything public |
+| 4 | Going public | Only after 1-3: Settings > General > Danger zone > Change visibility > Public. Then Settings > Code security: enable Private vulnerability reporting (SECURITY.md points to it), Secret scanning and Push protection. | Everything public |
 
 No keys need revoking for this repo: no secret was ever committed (security report in
 [plan.md](plan.md)).
