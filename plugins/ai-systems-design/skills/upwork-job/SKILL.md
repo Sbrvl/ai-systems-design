@@ -1,240 +1,235 @@
 ---
 name: upwork-job
-description: Full Upwork bid pipeline (~15-20 min). ORCHESTRATOR that chains Perfect Path skills — invokes /thinking-jobs-to-be-done (real-need framing), compressed /ask-the-board (3-advisor mini-board), and /hormozi-hooks (Loom opening) — then assembles a substantive client doc, a Miro diagram spec, a Hormozi-style 2-3 min Loom script, and the Upwork message. Triggers on "/upwork-job", "upwork job", "I'm bidding on this", "here's an Upwork job", or any pasted Upwork job description ("Project description", "Hourly:", "Fixed-price:", "About the client").
+description: Turns a pasted Upwork job post into a bid package in about 15-20 minutes. Classifies the job, frames the real need, designs the system or approach, runs a mini advisor board, then writes an analysis, a client document, a diagram spec, a 2-3 minute Loom script and the proposal. Use for "/ai-systems-design:upwork-job", "I'm bidding on this", "here's an Upwork job", or a pasted post with "Hourly:", "Fixed-price:" or "About the client". Not for debriefing a call with a lead you have already spoken to: use /ai-systems-design:client-call.
 ---
 
-# Upwork Job — full bid pipeline (orchestrator)
+# Upwork job: bid pipeline
 
-This skill is an **orchestrator** — it invokes installed Perfect Path skills (`/thinking-jobs-to-be-done`, `/ask-the-board`, `/hormozi-hooks`, optionally `/find-system`) rather than reinventing their logic internally. Each invocation contributes a section to the final output. ~15-20 minutes total.
+An orchestrator. It calls other skills where they exist and does the step itself when
+they don't, so it completes with only this plugin installed. Each beat adds a section to
+`ANALYSIS.md`. About 15-20 minutes in total.
 
-## Collaboration mode (default: Socratic, compressed)
-
-Upwork bids are time-sensitive but stakes are real. After Beat 1, pause briefly and ask: *"What's your one-line read on what they actually need? And what's your gut on the architecture?"* Capture the user's draft and refine through the remaining beats.
-
-**Fast-mode escape:** "just do it" / "no time" / "I'm in a hurry" → run all beats autonomously.
+Coaching is on by default (see `/ai-systems-design:coaching-mode`). Upwork bids are time-sensitive, so the
+coaching here is compressed to one pause, at Beat 2.
 
 ## Trigger
 
-- User pastes an Upwork job description (title + body + budget + skills)
-- User types `/upwork-job`, "I'm bidding on this"
-- Text contains Upwork tells: "Hourly:", "Fixed-price:", "About the client", "Member since"
+- A pasted Upwork job post (title, body, budget, skills)
+- `/ai-systems-design:upwork-job`, "I'm bidding on this"
+- Upwork markers in the text: "Hourly:", "Fixed-price:", "About the client", "Member since"
 
-## The 8 beats
+## Beat 1: parse the job (internal)
 
-### Beat 1 — Parse the job (30s, internal)
+Extract the title, the real problem (quote it), stated versus implied deliverable, budget
+signal, timeline, industry, who decides, and red and green flags. Write under
+`## Job signal`.
 
-Extract: title, real problem (direct quote), stated vs implied deliverable, budget signal, timeline, industry, decision-maker tells, red/green flags. Write to `ANALYSIS.md` under `## Job signal`.
+**Budget signal first.** Every later recommendation is sized to it. A $500 job and a
+$5,000 job do not get the same architecture.
 
-**Job type classification (mandatory first step):** Before anything else, classify the job as one of three types. This determines how Beats 4 and 6 run.
+**Classify the job.** Write `## Job type: <type>` as the first line of `ANALYSIS.md`.
 
-| Type | Signal | Beat 4 becomes | Miro board becomes |
+| Type | Signals | Beat 4 becomes | Diagram becomes |
 |---|---|---|---|
-| `system-build` | "build", "deploy", "integrate", "automate", "pipeline", "agent", "API" | System architecture | Architecture diagram |
-| `strategy-consulting` | "help me with", "manage", "advise", "optimize", "improve", "ads", "marketing", "content", "campaigns", "SEO" | Approach design | Strategy canvas |
-| `hybrid` | Mix of both — e.g. "set up AI-powered ads", "build and manage our chatbot" | Architecture + rollout plan | Architecture + strategy layers |
+| `system-build` | build, deploy, integrate, automate, pipeline, agent, API | System architecture | Architecture diagram |
+| `strategy-consulting` | help me with, manage, advise, optimise, ads, marketing, content, SEO | Approach design | Strategy canvas |
+| `hybrid` | both, e.g. "set up AI-powered ads", "build and manage our chatbot" | Architecture + rollout plan | Both, side by side |
 
-Write `## Job type: [system-build / strategy-consulting / hybrid]` as the first line of `ANALYSIS.md`. Every subsequent beat adapts to this.
+**Sparse posts.** If the post is under ~150 words or names no tools, infer the domain and
+list likely platforms under `## Platform defaults`, marked as inferred. Use
+[references/platform-defaults.md](references/platform-defaults.md). Never leave the
+architecture nameless and never invent a tool.
 
-**Platform inference (light job descriptions):** If the job description is sparse or generic, infer the domain from the title/keywords and fill in the most widely-used platforms for that domain. Never invent tools — use the list below as defaults; supplement with `/firecrawl` on `https://arena.ai/leaderboard` or a live search if currency matters.
+**Research only when it changes the design.** If the post names the client's company, a
+competitor, or a niche platform where live facts would change the design, research it with
+`/firecrawl-lean:firecrawl-lean` (`firecrawl-lean` add-on). If the client sits in a defined market and
+naming competitors would sharpen the pitch, run `/marketing-skills:competitor-profiling`
+(`marketing-skills` add-on). Without them, say which facts you could not check and mark
+them as assumptions. Skip research when the post already carries enough context.
 
-*AI system domains:*
+## Beat 2: the user's read (pause)
 
-| Domain | Default platforms to name |
-|---|---|
-| Voice AI agent | Vapi, Bland.ai, Retell AI, ElevenLabs, Twilio Voice |
-| Chatbot / RAG | LangChain, LlamaIndex, OpenAI Assistants API, Flowise, Supabase pgvector |
-| Workflow / automation | Make.com, n8n, Zapier, Activepieces |
-| Data extraction / scraping | Firecrawl, Apify, Playwright, Browserbase |
-| AI image generation | DALL-E 3, Midjourney, Stable Diffusion (SDXL/Flux), ComfyUI |
-| LLM fine-tuning | Together AI, Replicate, Modal, Axolotl |
-| AI assistant / copilot | Claude (Haiku/Sonnet), GPT-4o-mini, Gemini Flash, Vercel AI SDK |
-| Computer vision | Roboflow, AWS Rekognition, OpenCV, YOLOv8 |
-| Document AI | LlamaParse, AWS Textract, Azure Document Intelligence |
-| Multi-agent orchestration | LangGraph, CrewAI, AutoGen, Anthropic tool-use loop |
+Pause: coaching-mode. Ask at most two questions, matched to the job type:
 
-*Strategy / marketing domains:*
+- `system-build`: "What's your read on the architecture? Which component would you push
+  back on?"
+- `strategy-consulting`: "Why do you think their current approach isn't working? What's
+  the one thing you'd do in week 1?"
+- `hybrid`: "What matters more to them right now: the system running, or results from
+  it?"
 
-| Domain | Default platforms / tools to name |
-|---|---|
-| Paid ads (Meta / Google) | Meta Ads Manager, Google Ads, AdCreative.ai, Madgicx, Triple Whale |
-| AI-assisted ads (e.g. "OpenAI ads") | GPT-4o for copy generation, AdCreative.ai, Midjourney for creatives, A/B testing via Meta Experiments |
-| SEO / content | Surfer SEO, Ahrefs, Semrush, ChatGPT for drafts, Clearscope |
-| Social media | Buffer, Hootsuite, Later, Capcut, AI tools for repurposing (Opus Clip, Descript) |
-| Email marketing | Klaviyo, Mailchimp, ActiveCampaign, AI personalization via GPT-4o-mini |
-| CRO / landing pages | Unbounce, Webflow, VWO, Hotjar, AI copy via Claude |
-| General marketing strategy | No single platform — map the funnel (Awareness → Consideration → Conversion → Retention) |
+Record the answers under `## User's read` and build on them. Skipped in fast mode.
 
-Write the inferred platforms under `## Platform defaults` in `ANALYSIS.md`. Flag them clearly as inferred so Beat 4 can override if the user supplies more context.
+## Beat 3: job to be done
 
-### Beat 2 — Socratic check (60s, skippable)
+Invoke `/thinking-skills:thinking-jobs-to-be-done` (`thinking-skills` add-on) with the parsed job.
+Capture the job the client is hiring this system for, beyond the listed features. Write
+under `## Job to be done`.
 
-Pause for 2-3 user questions. Adapt the question to job type:
-- `system-build`: *"What's your read on the architecture? And what's the one component you'd push back on?"*
-- `strategy-consulting`: *"What's your gut on why their current approach isn't working? And what's one thing you'd do in week 1?"*
-- `hybrid`: *"Which matters more to them right now — getting the system running, or getting results from it?"*
+If `/thinking-skills:thinking-jobs-to-be-done` is not installed: write one sentence in the form "When
+[situation], they want to [motivation], so they can [outcome]". Then name what they use
+today (the thing being fired), the functional, emotional and social parts of the job, and
+the one outcome they will judge you on. Quote the post wherever it supports a claim.
 
-Capture the user's draft and refine through remaining beats. Skip in fast-mode.
+If the real end user of the system is unclear from the post, also run
+`/marketing-skills:customer-research` (`marketing-skills` add-on); without it, state your best guess at
+the end user and mark it as an assumption to confirm in the first message.
 
-### Beat 3 — Job-to-be-done framing (2 min, **invokes `/thinking-jobs-to-be-done`**)
+## Beat 4: design (forks on job type)
 
-Use the Skill tool to invoke `/thinking-jobs-to-be-done` with the parsed job as context. Capture: the actual JOB they're hiring this system for, beyond the stated features. Write under `## Job-to-be-done` in `ANALYSIS.md`.
+**Cost rules for every design:**
 
-### Beat 4 — Design (2 min, internal, forks on job type)
+- Default to the cheapest tool that reliably does the job. Pick something pricier only for
+  a concrete failure mode of the cheaper one at this client's scale, and name it.
+- Model choice: start with a small, cheap model (e.g. Claude Haiku or GPT-4o-mini class)
+  for high-volume or simple steps. Move up only where a step needs it.
+- Prefer managed services over custom builds unless scale or compliance rules them out.
+- Put a number on running cost (API, platform fees, maintenance) with `/ai-systems-design:cost-estimate`
+  and carry it into the client document. Hidden running costs are how projects get shut
+  down after delivery.
+- If the design climbs past a single call or a simple chain, run `/ai-systems-design:agent-pattern-ladder`
+  to check each step up is earned.
 
-**`system-build`:** Draft the architecture and its reasoning. Write under `## System design` in `ANALYSIS.md`. Cover:
-- Components (3-5) with one-line purpose each
-- Data flow: what enters, what happens at each step, what exits
-- Tech stack: specific models + tools, with a one-line justification for each major choice ("using Vapi over Bland here because the client's use case requires mid-call interruption handling")
-- **The obvious alternative and why we're not doing it** — name the simpler or more common approach and the specific reason it falls short for this client's situation
-- **Why this design is better for them specifically** — not generically better, but better given their budget / scale / timeline / constraint
-- Client-specific risks (what breaks and how often) and how the design mitigates them
-- Out-of-scope (internal use only — written in ANALYSIS.md but never surfaced to the client unless it closes a genuine ambiguity the client would stumble into themselves; never list things the client didn't mention and wouldn't have thought of — that plants ideas and makes us look limited)
+**`system-build`**: write `## System design`:
 
-**`strategy-consulting`:** Draft the approach — phases (3-4), what you'd do in each phase, specific tools/platforms per phase, what's already working vs. what to change, explicit out-of-scope (what you won't manage). Write under `## Approach design` in `ANALYSIS.md`. Structure as:
-- Phase 1 — Audit & baseline (week 1): what you examine, what signals you look for
-- Phase 2 — Quick wins (weeks 2-3): highest-leverage changes first
-- Phase 3 — Scale & optimize (ongoing): what you build on top of what's working
-- Out-of-scope: only name something you won't do if the client would reasonably assume it's included and discovering it later would damage trust — never preemptively list limitations they haven't thought of
+- Three to five components, one line each
+- Data flow: what enters, what happens at each step, what leaves
+- Stack: named models and tools, each with a one-line reason tied to this client
+- The obvious alternative and the specific reason it falls short here
+- Why this design fits *this* client's budget, scale, timeline or constraint
+- Client-specific risks (what breaks, how often) and how the design handles them
+- Running cost per month, from `/ai-systems-design:cost-estimate`
+- Out of scope: internal notes only. Surface a limitation to the client only if they would
+  reasonably assume it is included. Never list things they did not mention.
 
-**`hybrid`:** Produce both a lean architecture section AND a rollout plan. Architecture first (the build), then a 3-phase delivery plan showing how the strategy layer sits on top of the technical layer.
+**`strategy-consulting`**: write `## Approach design`:
 
-### Beat 5 — Mini-board stress test (90s, **invokes `/ask-the-board` in MINI mode**)
+- Phase 1, audit and baseline (week 1): what you examine, which signals you look for
+- Phase 2, quick wins (weeks 2-3): highest-leverage changes first
+- Phase 3, scale and optimise (ongoing): what you build on what works
+- Named tools per phase; what is working and stays, what changes
+- Out of scope: same rule as above
 
-Use the Skill tool to invoke `/ask-the-board` with mode `mini` — 3 advisors (Karpathy / Hormozi / Graham), one round, ≤300 words each. Write under `## Mini-board verdict` in `ANALYSIS.md`. If ITERATE, fix the one issue and re-invoke only the objecting advisor.
+**`hybrid`**: a lean architecture first, then a three-phase rollout showing how the
+strategy layer sits on the system.
 
-### Beat 6 — Miro board spec (90s, internal, forks on job type)
+## Beat 5: mini board
 
-Write the Miro spec under `## Miro diagram spec` in `ANALYSIS.md`. The user pastes this entire section into `/miro-diagram` when ready. Format varies by job type:
+Invoke `/ai-systems-design:ask-the-board` in `mini` mode (the Engineer, the Dealmaker, the Simplifier;
+one round). This is client work: the Simplifier may sharpen the pitch but must not cut
+anything the client asked for. Write under `## Mini-board verdict`. On ITERATE, fix the
+one issue and re-run only the objecting seat. If it says ITERATE twice, stop and tell the
+user this is probably a bad-fit job.
 
-**`system-build` — Architecture diagram:**
-Layout groupings: User-facing / AI / Data / Integrations. Boxes with one-line descriptions, labeled arrows showing data flow. Color scheme: blue = AI, green = integrations, orange = data stores, grey = user-facing.
+## Beat 6: diagram spec
 
-Mandatory annotations — these are what separate an architecture diagram from a screenshot of a generic stack:
-- **"Why not [simpler approach]"** sticky (red border): name the obvious shortcut and the specific failure mode it causes for this client
-- **"Why this component"** stickies on the 2-3 most opinionated choices: one line explaining the decision ("Retell over Vapi: lower latency on mobile networks — critical for their use case")
-- **"This handles [X risk]"** stickies on the parts that solve the client's stated constraint
-- **"Out of scope"** box (grey, bottom-right): only include this if the client's brief has a genuine ambiguity they would stumble into (e.g. they asked for a voice agent and might assume ongoing call monitoring is included). Never list things they didn't ask about — that advertises limitations and invites scope creep from ideas you planted yourself.
+Write `## Diagram spec` in the format for the job type, from
+[references/diagram-spec.md](references/diagram-spec.md). Do not build the board yourself;
+the user decides when.
 
-**`strategy-consulting` — Strategy canvas:**
-Layout groupings chosen from:
-- *Funnel view*: Awareness → Consideration → Conversion → Retention — each column = one stage, rows = channels/tactics within that stage
-- *Phase roadmap*: Phase 1 / Phase 2 / Phase 3 horizontal swim lanes — boxes = specific plays, sticky notes = metrics that define success per phase
-- *Current vs. Proposed*: Left half = what's happening now (with pain points flagged in red stickies), Right half = proposed approach (green stickies = quick wins, blue = ongoing)
-- *Campaign structure* (for ads jobs): Ad Account → Campaign → Ad Set → Ad Creative — boxes show targeting logic, creative variants, budget allocation, copy angle
+## Beat 7: Loom opening hook
 
-Choose the layout that makes the client's problem most legible. Include:
-- Sticky-note annotations for: "What we do first", "Why this order", "What we won't touch"
-- One "Before / After" comparison somewhere on the board
-- Color scheme: red = current pain, green = proposed improvement, yellow = open question, blue = metric/KPI
+Invoke `/hormozi-skills:hormozi-hooks` (`hormozi-skills` add-on) with the job to be done and the
+client's exact words. Pick the strongest of the outcome, time and mechanism variants. It
+becomes the first 15 seconds of the Loom.
 
-**`hybrid`:** Produce a split board — left side is the architecture (system-build format), right side is the rollout roadmap (strategy canvas format). A labeled connector between them shows how the system powers the strategy.
+If `/hormozi-skills:hormozi-hooks` is not installed: write five one-sentence hooks, one each for
+outcome ("[their dream result] in [time]"), time ("[result] without waiting [their current
+wait]"), mechanism ("the [specific component] that [removes their pain]"), callout ("if
+you're [their exact situation]...") and pain (their problem in their words). Each must use
+a phrase from the post and fit in 15 seconds spoken. Pick the one a stranger would least
+expect and most want to hear.
 
-For ALL types, include a "What this Miro replaces" sticky: one line explaining what the client would otherwise have to figure out themselves.
+## Beat 8: assemble outputs
 
-### Beat 7 — Loom opening hook (90s, **invokes `/hormozi-hooks`**)
+### Proof point
 
-Use the Skill tool to invoke `/hormozi-hooks` with the JTBD framing + client's exact language as input. Pick the strongest variation across outcome / time / mechanism hook types. This is the first 15 seconds of the Loom.
+Look for `.aisd/profile.md` in the user's project.
 
-### Beat 8 — Assemble outputs (3 min, internal)
+- **If it exists:** pick the one proof point whose tag fits the client's main constraint.
+  Use exactly one, in the Loom mechanism section and once in `PROPOSAL.md` after the
+  mechanism paragraph. Frame it around the constraint ("I've hit this exact constraint
+  before; here's what we did"), never as an opener, never stacked.
+- **If it doesn't:** make no credential claims at all. Add a line to the checklist
+  suggesting the user create a profile from
+  [references/profile.example.md](references/profile.example.md).
+- **Never invent a credential**, a client, a metric or a past project.
 
-Write the three deliverable files using the chosen hook + JTBD + architecture + objections + risk reversal:
+`/ai-systems-design:find-system` can also surface a logged past system as evidence, if the user keeps a
+`docs/systems/` folder.
 
-- **`CLIENT_DOC.md`** — substantive document (problem in their words, mechanism, deliverables, out-of-scope, week-by-week timeline, pilot-week pricing, risk reversal, "why this approach"). Include a placeholder for the Miro board URL.
-- **`LOOM_SCRIPT.md`** — Hormozi-style 2-3 min script with timing markers, on-screen direction, words-to-use / words-to-avoid per section.
-- **`PROPOSAL.md`** — ≤300-word Upwork message that references the Loom URL + the CLIENT_DOC. Leads with substance, never "Hi" / "Hello".
+### Files
 
-## File layout (5 files, down from 7)
+- **`CLIENT_DOC.md`**: the problem in their words, the mechanism, deliverables, out of
+  scope (only per the rule above), week-by-week timeline, running cost, pilot-week price,
+  risk reversal, why this approach. A placeholder for the board URL.
+- **`LOOM_SCRIPT.md`**: the 2-3 minute script below.
+- **`PROPOSAL.md`**: an Upwork message of at most 300 words that points to the Loom and
+  `CLIENT_DOC.md`. It leads with substance; it never opens with "Hi", "Hello" or "I
+  hope". It ends with the checklist below.
 
-```
-upwork/
-  <YYYY-MM-DD>-<job-slug>/
-    JOB.md          ← original job description (verbatim archive)
-    ANALYSIS.md     ← combined: signal + JTBD + system design + Miro spec + mini-board verdict
-    CLIENT_DOC.md   ← substantive documentation for the client (paired with the Miro board)
-    LOOM_SCRIPT.md  ← 2-3 min Hormozi-structured script with timing + on-screen direction
-    PROPOSAL.md     ← ≤300-word Upwork message
-```
+## Loom script
 
-The previous SYSTEM_DESIGN.md and DELIVERABLES.md are merged into ANALYSIS.md (Miro spec is a `##` section the user copies) and into PROPOSAL.md (final-line checklist).
+| Time | Section | Goal |
+|---|---|---|
+| 0:00-0:15 | Hook | The dream outcome in their words (Beat 7). No "Hi, I'm..." |
+| 0:15-0:45 | Problem and cost | Their pain, quantified |
+| 0:45-1:45 | Mechanism | Switch to the board. `system-build`: what it does end to end in one sentence, the component doing the heavy lifting and why it beat the alternative, then the data flow. `strategy-consulting`: what you do first and why, what each phase unlocks. `hybrid`: both layers. Show deliberate decisions, don't narrate every box. |
+| 1:45-2:15 | Value stack | Each deliverable mapped to an outcome |
+| 2:15-2:35 | Objections | Top three, one-line answer each |
+| 2:35-2:50 | Risk reversal | Paid pilot, milestone-based |
+| 2:50-3:00 | Call to action | One specific action |
 
-## Loom script structure (in `LOOM_SCRIPT.md`)
+Each section lists: goal, words to use, words to avoid, what is on screen. Bullets, not
+paragraphs.
 
-Target 2-3 minutes. Hormozi arc with explicit timing:
-
-| Timing | Beat | Goal |
-| --- | --- | --- |
-| 0:00 – 0:15 | Hook | Dream outcome in their words (from `/hormozi-hooks`). No "Hi I'm X". |
-| 0:15 – 0:45 | Problem + cost | Their pain quantified |
-| 0:45 – 1:45 | Mechanism | *Switch screen to Miro.* **system-build:** walk the architecture in this order — (1) what the system does end-to-end in one sentence, (2) the component that does the heavy lifting and why it was chosen over the alternative, (3) how data flows through. Only mention what the system won't do if the client would otherwise assume it's included — never volunteer limitations unprompted. The goal is not to narrate every box — it's to show you made deliberate decisions. **strategy-consulting:** walk the phases — what you do first and why, what each stage unlocks. **hybrid:** walk both layers. |
-| 1:45 – 2:15 | Value stack | Each deliverable → mapped to outcome |
-| 2:15 – 2:35 | Pre-handle objections | Top 3 objections + 1-line answers each |
-| 2:35 – 2:50 | Risk reversal | Paid pilot, milestone-based |
-| 2:50 – 3:00 | CTA | Single specific action |
-
-Each section in the file has: 🎯 Goal · ✅ Words to use · ⛔ Words to avoid · 📺 On-screen direction.
-
-**Credibility signal (mandatory, one per Loom):** Inside the Mechanism section (0:45–1:45), drop exactly one sentence tying the proposed architecture to a past role. Pick the closest match:
-
-| Client domain | Credential to use |
-|---|---|
-| Reliability / uptime / SLA-critical | "<your proof point: a reliability-critical system you built>" |
-| Security / high-stakes / low-error-tolerance | "<your proof point: a high-stakes, low-error-tolerance system>" |
-| Operational / safety-critical / real-time | "<your proof point: a real-time or safety-critical system>" |
-| AI product / startup / fast iteration | "<your proof point: a fast-moving product you shipped>" |
-| General freelance / business AI / breadth | "<your proof point: breadth of delivered systems>" |
-
-Rules for the signal:
-- One sentence only — drop it mid-explanation, never as an opener
-- Frame it around the *constraint* the client faces, not around self-promotion: "I've hit that exact constraint before — here's what we did"
-- Do NOT stack multiple credentials. One per Loom, one per proposal.
-- Mirror the same credential in `PROPOSAL.md` (one line, same framing, placed after the mechanism paragraph)
-
-## PROPOSAL.md closes with the delivery checklist
-
-At the bottom of `PROPOSAL.md`, append:
+## Checklist at the end of PROPOSAL.md
 
 ```markdown
 ---
 
-## Before sending — do these in order
+## Before sending
 
-1. Read `ANALYSIS.md` → sanity-check the system + Miro spec
-2. Copy the `## Miro diagram spec` section → invoke `/miro-diagram` → paste the Miro URL into `CLIENT_DOC.md`
-3. Read `LOOM_SCRIPT.md` aloud once. Edit lines that don't sound like you.
-4. Record the Loom (Miro board on screen for [0:45-1:45])
-5. Paste Loom URL into the proposal above ← top of this file
-6. Send the Upwork message
-7. Run `/log-system` (status: bidding) to add to the portfolio DB
+1. Read ANALYSIS.md and sanity-check the design and diagram spec.
+2. Build the board from the "Diagram spec" section and paste its URL into CLIENT_DOC.md.
+3. Read LOOM_SCRIPT.md aloud once. Rewrite lines that don't sound like you.
+4. Record the Loom with the board on screen for 0:45-1:45.
+5. Paste the Loom URL into the proposal above.
+6. Send the message.
+7. Log the bid with the log-system skill, status "bidding".
 ```
 
-This kills the need for a separate DELIVERABLES.md.
+Add "8. Create .aisd/profile.md so future bids can cite your experience" when no profile
+was found.
 
-## Optional integrations
+## File layout
 
-- `/find-system` before Beat 4 — if past similar systems exist in `docs/systems/`, surface them as Loom proof points ("I shipped one of these for [type of client] last quarter")
-- `/log-system` after sending — automatically triggered by the checklist
-- `/miro-diagram` for the actual board build — user invokes when ready
+```
+upwork/<YYYY-MM-DD>-<job-slug>/
+  JOB.md          the job post, verbatim
+  ANALYSIS.md     signal, user's read, job to be done, design, mini board, diagram spec
+  CLIENT_DOC.md   the document for the client, paired with the board
+  LOOM_SCRIPT.md  the 2-3 minute script
+  PROPOSAL.md     the Upwork message and the checklist
+```
 
 ## Hard rules
 
-- **5-minute promise is gone.** Total ~15-20 min. Trade-off: bid quality dramatically better.
-- **Real skill invocations, not internal simulation.** Beats 3, 5, 7 USE the Skill tool to invoke installed skills. Don't fake their output.
-- **Mirror client's exact words** in the Loom hook and proposal.
-- **Never open Loom or proposal with "Hi" / "Hello" / "I hope...".**
-- **Out-of-scope is never mandatory.** Only surface a limitation if the client would reasonably assume it's included and discovering it later would break trust. Never volunteer things they didn't ask about.
-- **Loom 2-3 min max.** Clients scrub longer videos.
-- **If mini-board ITERATE twice, stop.** Bad-fit job — surface that.
-- **Credibility signal is mandatory.** Every Loom and proposal must contain exactly one sentence referencing a past role. Pick from the credibility table above. Never skip, never stack, never open with it.
-- **Platform inference is mandatory for sparse jobs.** If the job description is under ~150 words or lacks specific tool mentions, infer domain and populate `## Platform defaults` before Beat 4. Never leave the architecture nameless.
+- Mirror the client's exact words in the hook and the proposal.
+- Never open the Loom or the proposal with "Hi", "Hello" or "I hope".
+- Out of scope is never mandatory. Volunteering limitations the client never thought of
+  plants doubts and invites scope creep.
+- The Loom is 2-3 minutes. Clients scrub longer videos.
+- When an add-on skill is installed, invoke it with the Skill tool; don't imitate its
+  output. When it is not, use the inline fallback and say so in `ANALYSIS.md`.
 
 ## Anti-patterns
 
-- Skipping skill invocations to "save time" — the chained skills are why the output is good
-- Writing the Loom script in paragraphs instead of bullets
-- Generic guarantees ("100% satisfaction") — use the milestone-based pilot
-- Loom over 3 minutes
-- Producing the doc without producing the Loom script (they're a pair)
-- Auto-invoking `/miro-diagram` (user controls when board gets built)
-- Treating a `strategy-consulting` job as a `system-build` — producing architecture when the client wants a plan makes you look like you didn't read the brief
-- Skipping the Miro board for strategy jobs — the board is *more* valuable here, not less; it externalizes your thinking and makes you look structured when competitors send a wall of text
-- Using generic marketing language in strategy jobs ("I'll optimize your campaigns") — name the specific plays, the tools, the sequence, the metrics
+- Treating a `strategy-consulting` job as `system-build`: architecture for a client who
+  wants a plan shows you didn't read the brief.
+- Skipping the board for strategy jobs: it matters more there, because competitors send a
+  wall of text.
+- Generic guarantees ("100% satisfaction") instead of a milestone-based pilot.
+- Generic marketing language ("I'll optimise your campaigns"): name the plays, tools,
+  order and metrics.
+- A proposal without a Loom script; they are a pair.

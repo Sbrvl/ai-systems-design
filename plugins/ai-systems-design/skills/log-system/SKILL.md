@@ -1,165 +1,101 @@
 ---
 name: log-system
-description: Add an entry to the systems database — every AI system you've built, are building, or pitched. Captures name, category, client, Miro board URL, status, tech stack, price, and links to related artifacts (Upwork bid / call notes / compound learnings). Writes a per-system markdown file with YAML frontmatter to docs/systems/<slug>.md AND appends a row to the docs/systems/README.md index. Triggers on "/log-system", "log this system", "add to systems db", "save to portfolio", "log this to the database", or as the closing step after /upwork-job / /client-call / /novel-idea / Perfect Path.
+description: Adds or updates an entry in the user's systems database, a markdown portfolio of every AI system they have built, are building, pitched or shelved. Writes docs/systems/<slug>.md with YAML frontmatter in the user's project and keeps the docs/systems/README.md index in step. Use for "log this system", "add to my portfolio", "save this to the systems db", "mark X as delivered", or after a pipeline finishes. Not for searching past work: use /ai-systems-design:find-system.
 ---
 
-# Log System — add to the systems database
+# Log system
 
 ## Purpose
 
-You ship AI systems. This skill writes each one to a queryable database so you can:
+Each logged system becomes something the user can reuse:
 
 - Cite prior work when pitching ("we built something similar for an ecommerce client")
-- Spot patterns across categories (what wins? what gets shelved?)
-- Find reusable architecture (templates, prompts, configs from past systems)
+- Spot patterns across categories: what wins, what gets shelved
+- Find reusable architecture: templates, prompts and configs from past systems
 - Show a portfolio to inbound leads
+
+All files live in the **user's project**, under `docs/systems/`. This plugin ships only
+the templates.
 
 ## Trigger
 
-- User types `/log-system`, "log this", "save this system", "add to portfolio", "add to systems db"
-- User just finished `/upwork-job`, `/client-call`, `/novel-idea`, or the Perfect Path and wants to capture the result
-- Status changed (idea → bidding → confirmed → in-progress → delivered → shelved)
+- "log this", "save this system", "add to portfolio", "add to systems db"
+- The user just finished `/ai-systems-design:upwork-job`, `/ai-systems-design:client-call` or `/ai-systems-design:novel-idea`
+- A status change: idea, bidding, confirmed, in-progress, delivered, shelved
 
-## Collaboration mode (default: probe before writing)
+## Coaching (default)
 
-Per workspace `CLAUDE.md`, this skill defaults to coaching, not auto-filling. After detecting context, ASK these three questions before writing the entry:
+Coaching is on (see `/ai-systems-design:coaching-mode`). After detecting context, ask three questions before
+writing:
 
-1. **"What's the one-line description in YOUR words?"** Not what the client said — what you'd tell another engineer in 15 seconds.
-2. **"What's the ONE thing that made this system interesting technically?"** Forces a real answer, not a checklist.
-3. **"What's the ONE thing that makes it a good business?"** ROI signal, repeat-purchase angle, or strategic fit.
+1. "What's the one-line description in your words?" Not the client's words: what you would
+   tell another engineer in 15 seconds.
+2. "What's the one thing that made this technically interesting?"
+3. "What's the one thing that makes it a good business?" ROI, repeat purchase or strategic
+   fit.
 
-Capture those answers verbatim — they become the highest-value fields long-term.
+Record the answers verbatim; they are the most valuable fields later. In fast mode ("just
+log it", "fill from context"), fill from context and skip the questions.
 
-**Fast-mode escape:** "just log it" / "no questions" / "fill from context" → autonomous fill, no probing.
+## Detect context
 
-## Auto-detect context
+Before asking, look at the working directory:
 
-Before asking questions, scan the working directory for context:
+- `upwork/<latest>/` recently changed: pre-fill from `JOB.md`, `ANALYSIS.md`,
+  `CLIENT_DOC.md`. Source `upwork`, status `bidding`.
+- `calls/<latest>/` recently changed: pre-fill from `CALL_NOTES.md`, `ANALYSIS.md`,
+  `CLIENT_DELIVERABLE.md`. Ask for the source (referral, inbound, outbound).
+- `ideas/<latest>/` recently changed: pre-fill from `IDEA.md` and `VERDICT.md`.
+  Source `personal`, status `idea` (or `shelved` if the verdict was SHELVE).
+- None of these: ask the user for the source.
 
-- If `upwork/<latest>/` was recently modified → pre-fill from `JOB.md`, `DOCUMENTATION.md`, `ANALYSIS.md`. Source = `upwork`. Status default = `bidding`.
-- If `calls/<latest>/` was recently modified → pre-fill from `CALL_NOTES.md`, `SYSTEM.md`, `DOCUMENTATION.md`. Source default = whatever the user says (referral / inbound / outbound).
-- If `ideas/<latest>/` was recently modified → pre-fill from `IDEA.md`, `ARCHITECTURE.md`, `VERDICT.md`. Source = `personal`. Status = `idea` (or `bidding`/`in-progress` if user is pursuing).
-- If none of the above → ask the user for the source.
+Show pre-filled fields as a draft for the user to confirm or edit.
 
-Pre-filled fields are presented as drafts the user confirms or edits.
+## Entry format
 
-## Per-system file format
+Path: `docs/systems/<YYYY-MM-DD>-<slug>.md`. The slug is the first three to five words
+of the name in kebab case; the date is `date_started`. Use the frontmatter and sections in
+[references/entry-template.md](references/entry-template.md).
 
-Path: `docs/systems/<YYYY-MM-DD>-<slug>.md`
+## Index format
 
-Slug = first 3-5 words of the name, kebab-cased. Date = `date_started`.
-
-```markdown
----
-name: <human-readable name>
-slug: <YYYY-MM-DD>-<kebab-case>
-client: <client name or "personal" or "undisclosed">
-client_industry: <ecommerce | saas | healthcare | fintech | agency | media | govt | edtech | legal | other>
-date_started: <YYYY-MM-DD>
-date_delivered: <YYYY-MM-DD or null>
-status: <idea | bidding | confirmed | in-progress | delivered | shelved>
-system_type: <rag-agent | data-pipeline | classifier | automation | chatbot | recommender | content-generation | analytics | voice | multimodal | other>
-tech_stack: [<list of tools, models, frameworks>]
-miro_url: <URL or null>
-upwork_url: <URL or null>
-repo_url: <URL or null>
-demo_url: <URL or null>
-price: <number or null>
-price_model: <fixed | hourly | retainer | revshare | personal | null>
-budget_signal: <low | medium | high | null>
-source: <upwork | referral | inbound | outbound | personal>
-tags: [<freeform tags>]
----
-
-# <Name>
-
-## One-line
-[The user's 15-second pitch — answer to Q1]
-
-## Problem (in client's language)
-[2-4 sentences. Use their words. Quote where possible.]
-
-## Architecture sketch
-- Component 1 — what it does
-- Component 2 — what it does
-- Component 3 — what it does
-[Plus a one-line data flow if applicable]
-
-## What's interesting technically
-[Answer to Q2. The thing that makes this not just CRUD.]
-
-## What makes it a good business
-[Answer to Q3. ROI, repeat, leverage, strategic.]
-
-## Linked artifacts
-- Upwork bid: `../../upwork/<slug>/`
-- Call notes: `../../calls/<slug>/`
-- Compound learnings: `../../docs/solutions/<topic>.md`
-- Miro board: <URL>
-- Repo: <URL>
-
-## What worked (post-delivery)
-[Fill after delivery. What you'd repeat.]
-
-## What didn't (post-delivery)
-[Fill after delivery. What you'd avoid.]
-
-## Reusable pieces
-[Snippets, configs, prompts, evals, components that could ship to the next client.]
-```
-
-## Index row format
-
-Path: `docs/systems/README.md`
-
-Append a row at the TOP of the table (most recent first):
+Path: `docs/systems/README.md`. If it does not exist, create it from
+[references/index-template.md](references/index-template.md). Insert each new row at the
+top of the table (most recent first):
 
 ```
-| <status emoji> <status> | [<name>](./<slug>.md) | <client> | <system_type> | <tech_stack[0]> + N | [board](<miro_url>) | <date_started> |
+| <emoji> <status> | [<name>](./<slug>.md) | <client> | <system_type> | <tech_stack[0]> + N | [board](<miro_url>) | <date_started> |
 ```
 
-Status emoji map:
-- 💡 idea
-- 📩 bidding
-- ✅ confirmed
-- 🟡 in-progress
-- 🟢 delivered
-- ⚪ shelved
-
-If `miro_url` is null, the Miro column shows `—`.
+Status emoji: 💡 idea, 📩 bidding, ✅ confirmed, 🟡 in-progress, 🟢 delivered,
+⚪ shelved. If `miro_url` is null, the board column shows `—`.
 
 ## Process
 
-1. Auto-detect context from working directory
-2. Run Collaboration Mode probing questions (unless fast-mode)
-3. Draft the entry, paste it back, ask "anything to fix before this is final?"
-4. On confirm:
-   - Write `docs/systems/<slug>.md`
-   - Read current `docs/systems/README.md`, insert new row at the top of the table, write back
-5. Output a summary: "Logged as `<slug>`. View at `docs/systems/<slug>.md`. Index has N systems."
+1. Detect context.
+2. Ask the three coaching questions (unless fast mode).
+3. Draft the entry, show it, ask "anything to fix before this is final?"
+4. On confirmation, write `docs/systems/<slug>.md`, then insert the row at the top of the
+   index and write it back.
+5. Report: "Logged as `<slug>`. Index has N systems."
 
-## Updating an existing entry (status change)
+## Updating an entry
 
-When the user says "update X to delivered" or "mark Y as shelved":
+For "update X to delivered" or "mark Y as shelved":
 
-1. Find `docs/systems/<slug>.md` (search by name or slug)
-2. Update `status:` (and `date_delivered:` if status = delivered)
-3. Update the row in `docs/systems/README.md` (emoji + status text)
-4. If status moved to delivered: ask if they want to fill the post-delivery sections (What worked / What didn't / Reusable pieces). This is where compound value accrues.
+1. Find `docs/systems/<slug>.md` by name or slug.
+2. Update `status` (and `date_delivered` when delivered).
+3. Update the index row's emoji and status.
+4. When the status becomes delivered, offer to fill "What worked", "What didn't" and
+   "Reusable pieces". This is where the database earns its keep.
 
 ## Hard rules
 
-- **One file per system.** Slug includes date for sortability and uniqueness.
-- **Index row order:** most recent at the top.
-- **Status changes propagate to both files.** Index emoji + per-system frontmatter.
-- **No fictional fields.** If a value is unknown, use `null`. If client is anonymous, use `"undisclosed"`. Don't invent prices.
-- **Frontmatter must be valid YAML.** Quote strings with special characters.
-- **Per-system file is markdown, not JSON.** Humans read it more than scripts.
-- **Don't prompt for every optional field.** Required at minimum: name, status, system_type, source. Everything else can be null.
-
-## Anti-patterns
-
-- Skipping the Collaboration Mode questions to "save time" — the three answers ARE the value
-- Logging fictional details to make the entry look complete
-- Filling the post-delivery sections before delivery (status ≠ delivered means leave them blank)
-- Letting the index drift from the per-system files (always update both)
+- One file per system; the date in the slug keeps it sortable and unique.
+- Status changes go to both the entry and the index.
+- No invented fields. Unknown values are `null`; an anonymous client is `undisclosed`.
+  Never invent a price.
+- Frontmatter is valid YAML; quote strings with special characters.
+- Required fields: name, status, system_type, source. Everything else may be null; don't
+  prompt for every optional field.
+- Leave the after-delivery sections blank until the status is delivered.

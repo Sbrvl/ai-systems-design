@@ -1,95 +1,76 @@
 ---
 name: find-system
-description: Search the systems database (docs/systems/) for prior work. Find systems by client, industry, tech stack, system type, status, freeform tag, or vague similarity. Returns ranked matches with one-line summaries, links to per-system files, and a "reusable from these" section pointing at past components you could ship again. Triggers on "/find-system", "find a system", "what systems have I built for X", "have I done this before", "show me my RAG projects", "find similar to <description>", "what's in my portfolio for <industry>".
+description: Searches the user's systems database (docs/systems/ in their project) for prior work by client, industry, tech stack, system type, status, tag or loose similarity. Returns ranked matches that cite the field that matched, plus the reusable pieces worth lifting. Use for "have I done this before", "what have I built for healthcare", "show me my RAG projects", "find something similar to this". Not for adding or updating entries: use /ai-systems-design:log-system.
 ---
 
-# Find System — search the database
+# Find system
 
 ## Purpose
 
-When pitching a new client, you want to cite prior work. When exploring a new architecture, you want to know whether you've solved this before. When recommending a stack, you want to point to past wins.
-
-This skill greps the systems database for matches and ranks them.
+When pitching, cite prior work. When designing, check whether you have solved this before.
+When recommending a stack, point to past wins. This skill searches the user's
+`docs/systems/` folder (written by `/ai-systems-design:log-system`) and ranks what it finds. The file
+formats are in [../log-system/references/](../log-system/references/).
 
 ## Trigger
 
-- `/find-system`
 - "what systems have I built for [industry]"
 - "show me my [category] systems"
 - "have I done [tech] before"
 - "find similar to [description]"
-- "what's in my portfolio for [industry]"
 - "any prior work on [topic]"
+
+If `docs/systems/` does not exist, say so and suggest logging the first system with
+`/ai-systems-design:log-system`.
 
 ## Process
 
-1. **Fast first pass** — read `docs/systems/README.md` index. The table has status, name, client, type, primary stack, date. Most queries resolve from the index alone.
-
-2. **Deep pass (if needed)** — read frontmatter from individual `docs/systems/*.md` files for queries that depend on:
-   - Specific tech stack items beyond the primary one
-   - Freeform tags
-   - Linked artifacts
-   - Post-delivery "what worked" content
-   - Reusable pieces
-
-3. **Match scoring:**
-   - ✅ **exact** — query keyword matches a structured field (system_type, client_industry, tech_stack[i], tag, status)
-   - 🟡 **partial** — query matches a body-text field (one-line, problem, architecture sketch)
-   - ⚪ **adjacent** — query is conceptually related but not literally present (use sparingly; cite the bridge)
-
-4. **Return format:**
+1. **Index first.** Read `docs/systems/README.md`. Its table has status, name, client,
+   type, primary stack and date; most queries resolve there.
+2. **Entries when needed.** Read frontmatter and bodies of `docs/systems/*.md` for queries
+   about stack items beyond the first, tags, linked artifacts, "What worked" or "Reusable
+   pieces".
+3. **Score each match:**
+   - ✅ exact: the query matches a structured field (`system_type`, `client_industry`, a
+     `tech_stack` item, a tag, `status`)
+   - 🟡 partial: the query matches body text (one-line, problem, architecture sketch)
+   - ⚪ adjacent: related but not literally present. Use sparingly and name the bridge.
+4. **Return:**
 
 ```markdown
-## Matches (N total, showing top 5)
+## Matches (N total, top 5)
 
-| Match | System | Client | Status | Date | Why matched |
+| Match | System | Client | Status | Date | Why it matched |
 | --- | --- | --- | --- | --- | --- |
-| ✅ | [Name](./path) | Client | 🟢 delivered | 2026-... | `system_type: rag-agent` + `tech_stack: Pinecone` |
-| 🟡 | [Name](./path) | Client | 🟡 in-progress | 2026-... | "Pinecone" mentioned in architecture sketch |
+| ✅ | [Name](docs/systems/<slug>.md) | Client | 🟢 delivered | 2026-... | `system_type: rag-agent`, `tech_stack: pgvector` |
 
 ## Reusable from these systems
+- **[Name]**: its "Reusable pieces" lists a retrieval eval prompt. Open docs/systems/<slug>.md.
+- **[Name]**: its `tech_stack` is a working starting point for this design.
 
-- **[Name 1]** has "Reusable pieces" listing a prompt template for RAG retrieval evaluation. Open `docs/systems/<slug>.md` → Reusable pieces.
-- **[Name 1]** links to `docs/solutions/rag-help-center.md` (compound learning from delivery).
-- **[Name 2]** has a working `tech_stack: [...]` you could mirror.
-
-## How these inform your current work
-
-[2–3 sentences pointing at SPECIFIC things to lift — a prompt, a config, a sequence of skills used, an objection that came up — from the matched systems. Don't generalize.]
+## How these inform the current work
+[Two or three sentences naming specific things to lift: a prompt, a config, an objection
+that came up. No generalities.]
 ```
 
-## When zero matches
+## Zero matches
 
-Say so directly:
+Say so directly: "No prior systems match. This would be your first." New territory calls
+for extra rigour: run the advisor board with weight on the Engineer's feasibility veto,
+put a number on running cost with `/ai-systems-design:cost-estimate`, and run `/thinking-skills:thinking-pre-mortem`
+(`thinking-skills` add-on) or, without it, list the three likeliest ways the project
+fails and the first sign of each. Never invent matches to fill space.
 
-> No prior systems match. This would be your first.
->
-> Worth noting: that's a signal you're in new territory. Extra rigor recommended:
-> - Run `/ask-the-board` with extra weight on Karpathy's veto (AI feasibility)
-> - Run `/thinking-fermi-estimation` on cost and timeline (you can't anchor on past projects)
-> - Run `/thinking-pre-mortem` (no prior failure modes to learn from)
+## Vague queries
 
-Do not fabricate matches to fill space.
-
-## Query intent disambiguation
-
-If the query is vague ("anything similar?"), ask one clarifying question before searching:
-
-- "Similar by what — system architecture, industry, tech stack, or business model?"
-
-Capture the answer, then search.
+If the query is vague ("anything similar?"), ask one question first: "Similar by what:
+architecture, industry, tech stack or business model?"
 
 ## Hard rules
 
-- **Cite the specific field that matched.** "Looks similar" is not allowed.
-- **Top 5 by default.** Overflow goes in a "+N more — refine the query" line.
-- **Empty results are real signals.** Don't pad with adjacent matches just to look helpful.
-- **Reusable section is the highest-value part of every search.** Always include it when matches > 0.
-- **Status filter is implicit.** If user says "what have I shipped for X", restrict to `status: delivered`. If "what am I working on", restrict to `in-progress`. Ask if unclear.
-
-## Anti-patterns
-
-- Returning all matches in the database instead of the top 5
-- Skipping the "Reusable from these" section
-- Listing a match without explaining why it matched
-- Padding zero-results with "well, sort of similar" entries
+- Cite the field that matched. "Looks similar" is not a reason.
+- Top 5 by default; mention the rest as "+N more, refine the query".
+- An empty result is a real signal. Don't pad it.
+- Always include the reusable section when there are matches.
+- Infer the status filter: "what have I shipped" means `delivered`; "what am I working on"
+  means `in-progress`. Ask if unclear.
