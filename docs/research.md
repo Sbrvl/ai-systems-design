@@ -24,6 +24,26 @@ markdown. Every claim in the detailed notes carries its source URL:
 | References agree on a 4px spacing base, 14-17px body, ~700px prose measure, tight display leading (1.05-1.2), 100-150 ms hovers and 240-320 ms panels, class-based dark mode | research/design.md | Design tokens for the site; motion uses one ease-out curve for entering state, per the owner's brief |
 | Pagefind indexes built HTML in a separate step; MiniSearch indexes JSON in the browser | research/stack.md section 5 | For ~10 skills, MiniSearch over a build-time JSON index is simpler |
 
+## What users praise and complain about
+
+From [research/products.md](research/products.md), which covers anthropics/skills, superpowers,
+gstack, compound-engineering, marketingskills, mattpocock/skills, wshobson/agents, the
+directories and the eval tools:
+
+| Complaint | How this project answers it |
+|---|---|
+| Skills don't fire on requests that match their description | Trigger evals per skill, including near-miss prompts aimed at our other skills |
+| Every installed skill's description costs context on every turn | Small core (9 skills), a CI budget on listing tokens, add-ons opt-in one by one |
+| Duplicate or overlapping skills installed through two routes | One install route (the marketplace); upstream add-ons by reference, never copied |
+| Stale copies and updates that don't apply | Add-ons pinned by commit and bumped deliberately; plugin version bumped on every change |
+| Hype without measurement ("a folder of prompts") | Each skill's with-vs-without score published in the catalogue, from `evals/history.jsonl` |
+| Too much process | Coaching pauses are skippable with one phrase; pipelines are opt-in |
+| Supply-chain risk in registries | Core plugin runs no code; add-ons that ship MCP servers say so in their listing |
+
+Praise clusters around packs that measure themselves (gstack publishes win and loss rates
+with confidence ranges and deletes skills that don't beat the plain model) and around
+one-command installs.
+
 ## Versions pinned (checked 2026-12-19)
 
 Versions read from PyPI and the npm registry. Python 3.12+, uv 0.14, ruff 0.17, mypy 2.5, pydantic 2.14, pydantic-settings 2.16,
