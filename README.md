@@ -13,20 +13,36 @@ call, pressure-test an idea, and stress-test the result with an advisor board.
 /plugin install ai-systems-design@ai-systems-design
 ```
 
-The core plugin is prompt text only. Optional add-ons (thinking models, offer frameworks,
-market research, Miro, Firecrawl) are listed in the same marketplace and install one by one,
-for example `/plugin install thinking-skills@ai-systems-design`. See
-[THIRD_PARTY.md](THIRD_PARTY.md) for what each one is, its license and the pinned commit.
+The core plugin is prompt text only. Skills from a plugin are namespaced, so you call them
+as `/ai-systems-design:upwork-job`. Claude also picks them up from what you paste.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `/upwork-job` | Turns a pasted job post into an analysis, a client document, a diagram spec, a Loom script and a proposal |
-| `/client-call` | Turns call notes or a transcript into the real problem, an architecture, objections and a follow-up |
-| `/novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
-| `/ask-the-board` | Runs a proposal or design past eight advisor lenses, two rounds, with votes |
-| `/log-system`, `/find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
+| `/ai-systems-design:upwork-job` | Turns a pasted job post into an analysis, a client document, a diagram spec, a Loom script and a proposal |
+| `/ai-systems-design:client-call` | Turns call notes or a transcript into the real problem, an architecture, objections and a follow-up |
+| `/ai-systems-design:novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
+| `/ai-systems-design:ask-the-board` | Runs a proposal or design past eight advisor lenses, two rounds, with votes |
+| `/ai-systems-design:log-system`, `/ai-systems-design:find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
+
+## Add-ons
+
+The pipelines call skills from these add-ons, listed in the same marketplace. Each one is a
+whole upstream pack, so install only the ones you want, for example
+`/plugin install thinking-skills@ai-systems-design`.
+
+| Add-on | Skills in the pack | Used by |
+|---|---|---|
+| `thinking-skills` | 28 | upwork-job, client-call, novel-idea |
+| `hormozi-skills` | 18 | upwork-job, client-call, novel-idea |
+| `marketing-skills` | 53 | upwork-job, client-call (only when the market or end user is unclear) |
+| `miro` | 3 + an MCP server | drawing the diagram spec on a Miro board |
+| `firecrawl-lean` | 1 | live web research |
+
+Today the pipelines expect these add-ons to be installed. Inline fallbacks, so every
+pipeline completes with the core plugin alone, are tracked in the skills rewrite PR. See
+[THIRD_PARTY.md](THIRD_PARTY.md) for each add-on's author, license and pinned commit.
 
 ## License
 

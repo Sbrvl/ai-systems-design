@@ -22,7 +22,7 @@ if you want them:
 
 | Project | License | Install |
 |---|---|---|
-| [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | `/plugin marketplace add garrytan/gstack` then `/plugin install gstack@gstack` |
+| [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | Follow its README: the marketplace plugin is a setup stub that installs the skills |
 | [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) | MIT | `/plugin marketplace add EveryInc/compound-engineering-plugin` then `/plugin install compound-engineering@compound-engineering-plugin` |
 | [kgraph57/mckinsey-style-visualization-skill](https://github.com/kgraph57/mckinsey-style-visualization-skill) | MIT | `npx skills add kgraph57/mckinsey-style-visualization-skill` |
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0 | `uv tool install graphifyy && graphify install` |

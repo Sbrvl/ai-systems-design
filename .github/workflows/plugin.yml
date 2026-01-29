@@ -18,8 +18,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # --ignore-scripts keeps dependency scripts from running; then run only Claude Code's own
+      # installer, which downloads the native binary.
       - name: Install Claude Code 2.1.353
-        run: npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.353
+        run: |
+          npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.353
+          node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
+          claude --version
       - name: Validate marketplace
         run: claude plugin validate --strict .
       - name: Validate core plugin
