@@ -1,54 +1,54 @@
-
-# Workflow 1 — Upwork job bid (5 min)
+# Workflow 1: Upwork job bid (15-20 min)
 
 ## Purpose
 
-Walk in with a raw Upwork job description, walk out 5 minutes later with: a ready-to-paste Upwork proposal, documentation to send the client, and exact talking points for any call that follows.
+Paste an Upwork job post and get back a bid package: an analysis, a document for the
+client, a diagram spec, a 2-3 minute Loom script and a ready-to-paste proposal.
 
 ## Trigger
 
-- Paste an Upwork job description (title + body + budget + skills)
-- Type `/upwork-job`, "I'm bidding on this", "here's an Upwork job"
-- Any text containing Upwork tells: "Hourly:", "Fixed-price:", "About the client", "Member since"
+- Paste an Upwork job post (title, body, budget, skills)
+- `/ai-systems-design:upwork-job`, "I'm bidding on this", "here's an Upwork job"
+- Upwork markers in the text: "Hourly:", "Fixed-price:", "About the client"
 
-## Skill sequence
+## Beats
 
-| Beat | Time | Skill / logic | Output |
-| --- | --- | --- | --- |
-| 1. Parse | 30s | `/upwork-job` (internal) | Job signal extraction: title, real problem, budget, red/green flags |
-| 2. Design | 60s | `/upwork-job` (internal) | One-shot architecture, no exploration |
-| 3. Mini-board | 60s | `/upwork-job` (internal, compressed `/ask-the-board`) | 3 advisors — Karpathy, Hormozi, Graham — one round, fast verdict |
-| 4. Documentation | 90s | `/upwork-job` (internal) | `DOCUMENTATION.md` — what to send the client |
-| 5. Talking points | 60s | `/upwork-job` (internal) | `TALKING_POINTS.md` + `PROPOSAL.md` |
+Every beat completes with the core plugin alone. Where a beat prefers an add-on skill, it
+uses it when installed and an inline fallback otherwise.
 
-**Primary skill:** `/upwork-job`
-**Embedded skill logic:** compressed `/ask-the-board` (3 advisors instead of 8)
+| Beat | Skill (add-on) | Output |
+|---|---|---|
+| 1. Parse, classify, budget signal | internal; optional `firecrawl-lean`, `competitor-profiling` (marketing-skills) | `ANALYSIS.md ## Job signal` |
+| 2. Your read (coaching pause) | `coaching-mode` | `ANALYSIS.md ## User's read` |
+| 3. Job to be done | `thinking-jobs-to-be-done` (thinking-skills) | `ANALYSIS.md ## Job to be done` |
+| 4. Design, with running cost | internal; `cost-estimate`, `agent-pattern-ladder` | `ANALYSIS.md ## System design` or `## Approach design` |
+| 5. Mini board (Engineer, Dealmaker, Simplifier) | `ask-the-board` mini mode | `ANALYSIS.md ## Mini-board verdict` |
+| 6. Diagram spec | internal | `ANALYSIS.md ## Diagram spec` |
+| 7. Loom hook | `hormozi-hooks` (hormozi-skills) | first 15 seconds of the Loom |
+| 8. Assemble, with one proof point from `.aisd/profile.md` if present | internal | `CLIENT_DOC.md`, `LOOM_SCRIPT.md`, `PROPOSAL.md` |
 
 ## Output
 
 ```
-upwork/
-  <YYYY-MM-DD>-<job-slug>/
-    JOB.md            ← original job description (verbatim, for the record)
-    ANALYSIS.md       ← Beats 1–3
-    DOCUMENTATION.md  ← what to send the client
-    TALKING_POINTS.md ← what to say on the call + 5 questions to ask them
-    PROPOSAL.md       ← ≤300-word Upwork message, ready to paste
+upwork/<YYYY-MM-DD>-<job-slug>/
+  JOB.md
+  ANALYSIS.md
+  CLIENT_DOC.md
+  LOOM_SCRIPT.md
+  PROPOSAL.md
 ```
 
-## Optional follow-on skills
+## Your profile
 
-After the pipeline finishes, run any of these to deepen the output:
+Proof points come from `.aisd/profile.md` in your project. Copy the fictional example in
+`plugins/ai-systems-design/skills/upwork-job/references/profile.example.md` and replace
+every line. Without a profile, proposals make no credential claims.
 
-| If you want to… | Run |
-| --- | --- |
-| Send a visual architecture along with the proposal | `/miro-diagram` |
-| Convert `DOCUMENTATION.md` to a PDF | `/make-pdf` |
-| Get longer pitch variations (short / medium / long) | `/hormozi-pitch` |
-| Pre-handle objections the client might raise | `/objection-destroyer` |
-| Set value-anchored pricing with tiers | `/pricing-strategy` |
-| Generate scroll-stopping social-style hooks for outreach | `/hormozi-hooks` |
+## Optional follow-ons
 
-## Why this pipeline is short
-
-Upwork bids are cold — the client has 30+ proposals to read. The 5-minute budget is intentional: enough to produce a defensible package, not so much that you over-invest before knowing if they'll respond.
+| If you want to | Run |
+|---|---|
+| Draw the diagram spec on a Miro board | ask Claude to draw it, with the `miro` add-on installed |
+| Longer pitch variations | `/hormozi-skills:hormozi-pitch` |
+| Value-anchored pricing tiers | `/hormozi-skills:pricing-strategy` |
+| Log the bid | `/ai-systems-design:log-system` (status: bidding) |
