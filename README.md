@@ -25,6 +25,8 @@ as `/ai-systems-design:upwork-job`. Claude also picks them up from what you past
 | `/ai-systems-design:novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
 | `/ai-systems-design:ask-the-board` | Runs a proposal or design past eight advisor lenses, two rounds, with votes |
 | `/ai-systems-design:log-system`, `/ai-systems-design:find-system` | Keep and search a markdown portfolio of systems you have built or pitched |
+| `/ai-systems-design:agent-pattern-ladder` | Checks each pattern in an LLM architecture against a simpler alternative and asks what it buys |
+| `/ai-systems-design:cost-estimate` | Estimates monthly running cost (low, expected, high) from a dated price table |
 
 ## Add-ons
 
