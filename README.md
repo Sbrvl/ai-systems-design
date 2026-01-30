@@ -37,7 +37,7 @@ whole upstream pack, so install only the ones you want, for example
 
 | Add-on | Skills in the pack | Used by |
 |---|---|---|
-| `thinking-skills` | 28 | upwork-job, client-call, novel-idea |
+| `thinking-skills` | 28 | user-invoked only: the pipelines apply the same methods inline; run these yourself for a deeper pass |
 | `hormozi-skills` | 18 | upwork-job, client-call, novel-idea |
 | `marketing-skills` | 53 | upwork-job, client-call, novel-idea (only when the market or end user is unclear) |
 | `miro` | 3 + an MCP server | drawing the diagram spec on a Miro board |

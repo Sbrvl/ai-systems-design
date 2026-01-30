@@ -1,6 +1,6 @@
 ---
 name: ask-the-board
-description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Each argues and votes YES, NO or CONDITIONAL, then rebuts the others and may flip. Writes BOARDROOM.md with the debate, vote tracker and synthesis. Use for "ask the board", "boardroom review", "what would the board say", "stress-test this proposal". Not for drafting the proposal itself: use /ai-systems-design:upwork-job, /ai-systems-design:client-call or /ai-systems-design:novel-idea.
+description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself: use the upwork-job, client-call or novel-idea skill.
 ---
 
 # Ask the board
@@ -13,7 +13,7 @@ stress test before sending anything important to a lead or committing to an arch
 - Before sending a proposal, pitch or price to a lead
 - Before committing to an architecture that is hard to reverse
 - After a pitch draft, before final delivery
-- When a pipeline calls it (mini, full or veto mode, below)
+- When a pipeline calls it (see Modes)
 
 ## The eight seats
 
@@ -65,19 +65,23 @@ with or endorsed by the people named, and they do not speak for them.
 
 ## Modes
 
-| Mode | Seats | Rounds | Length per seat | Used by |
-|---|---|---|---|---|
-| `full` (default) | all eight | R1 + R2 | R1 800-1200 words, R2 400-800 | `/ai-systems-design:client-call`, direct requests |
-| `mini` | Engineer, Dealmaker, Simplifier | R1 only | up to 300 words | `/ai-systems-design:upwork-job` |
-| `veto` | all eight | R1 + R2 | as full | `/ai-systems-design:novel-idea` |
+| Mode | Seats | Rounds | Words per seat | About | Used by |
+|---|---|---|---|---|---|
+| `mini` | Engineer, Dealmaker, Simplifier | R1 only | up to 150 | 2 min | upwork-job; any pipeline that names no mode |
+| `full` | all eight | R1 + R2 | R1 up to 250, R2 up to 150 | 4 min | client-call; direct requests (default) |
+| `veto` | all eight | R1 + R2 | as full | 4 min | novel-idea |
+| `deep` | all eight | R1 + R2 | R1 500-800, R2 250-400 | 10+ min | direct requests only, when the user asks for depth |
 
 **Mini mode** ends with one verdict line: SEND or ITERATE, plus the single change that
-would flip ITERATE to SEND. On ITERATE, fix that one issue and re-run only the objecting
-seat.
+would flip ITERATE to SEND.
 
 **Veto mode** gives three seats a blocking vote: the Engineer (AI feasibility), the
 Dealmaker (real demand, not the user's gut) and the Humanist (integrity, harm at scale).
-A NO from any of them that the user cannot refute means the verdict cannot be BUILD.
+A veto NO means the verdict cannot be BUILD; it caps the verdict at PILOT, and the pilot
+must test the vetoing seat's concern. In coaching mode the user gets one chance to answer
+the NO with evidence; if the seat accepts it, the seat changes its vote in Round 2. In fast
+mode there is no one to answer: the NO stands and is listed under "What would change the
+verdict".
 
 ## Required input
 
@@ -138,9 +142,9 @@ feature.]
 
 ## Output
 
-Write the debate to `BOARDROOM.md` in the current directory, or to
-`boardroom/<YYYY-MM-DD>-<topic>.md` if a `BOARDROOM.md` already exists. A pipeline may
-name a different destination; follow it.
+A pipeline that calls the board names the destination; follow it exactly and create no
+other file. Called directly, write the debate to `BOARDROOM.md` in the current directory,
+or to `boardroom/<YYYY-MM-DD>-<topic>.md` if a `BOARDROOM.md` already exists.
 
 ## Hard rules
 
@@ -153,11 +157,12 @@ name a different destination; follow it.
 - No seat dominates the synthesis. If five seats say NO and the user wants YES, the
   synthesis says NO.
 - Recommendations are changes the user can make this week, not principles.
+- If every seat votes the same way in Round 1, each seat names the strongest objection its
+  lens can find and says why it does or does not change the vote. Do not re-run the board
+  or invent dissent: a good proposal is allowed to pass.
 
 ## Anti-patterns
 
-- All eight seats voting YES in Round 1: the seats did not argue from their lens. Re-run
-  harder.
-- Round 2 with zero flips: the rebuttals were performative.
+- A YES that does not cite anything from the seat's lens: rewrite that seat's position.
 - A synthesis that "balances" every view: the point of a board is convergence.
-- Round 1 positions under 600 words in full mode: the argument was skimped.
+- Going over the word limits of the mode: the pipelines' time estimates depend on them.

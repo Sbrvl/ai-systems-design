@@ -13,19 +13,20 @@ client, a diagram spec, a 2-3 minute Loom script and a ready-to-paste proposal.
 
 ## Beats
 
-Every beat completes with the core plugin alone. Where a beat prefers an add-on skill, it
-uses it when installed and an inline fallback otherwise.
+Every beat completes with the core plugin alone. A beat invokes an add-on skill only when
+it is installed and Claude may call it; otherwise it runs the method inline. The
+thinking-skills add-on is user-invoked only, so its methods always run inline.
 
 | Beat | Skill (add-on) | Output |
 |---|---|---|
 | 1. Parse, classify, budget signal | internal; optional `firecrawl-lean`, `competitor-profiling` (marketing-skills) | `ANALYSIS.md ## Job signal` |
 | 2. Your read (coaching pause) | `coaching-mode` | `ANALYSIS.md ## User's read` |
-| 3. Job to be done | `thinking-jobs-to-be-done` (thinking-skills) | `ANALYSIS.md ## Job to be done` |
+| 3. Job to be done | inline (you can run `thinking-jobs-to-be-done` yourself for more depth) | `ANALYSIS.md ## Job to be done` |
 | 4. Design, with running cost | internal; `cost-estimate`, `agent-pattern-ladder` | `ANALYSIS.md ## System design` or `## Approach design` |
 | 5. Mini board (Engineer, Dealmaker, Simplifier) | `ask-the-board` mini mode | `ANALYSIS.md ## Mini-board verdict` |
 | 6. Diagram spec | internal | `ANALYSIS.md ## Diagram spec` |
 | 7. Loom hook | `hormozi-hooks` (hormozi-skills) | first 15 seconds of the Loom |
-| 8. Assemble, with one proof point from `.aisd/profile.md` if present | internal | `CLIENT_DOC.md`, `LOOM_SCRIPT.md`, `PROPOSAL.md` |
+| 8. Assemble, with proof point, rates and terms from `.aisd/profile.md` if present (placeholders otherwise) | internal | `CLIENT_DOC.md`, `LOOM_SCRIPT.md`, `PROPOSAL.md` |
 
 ## Output
 
@@ -40,9 +41,10 @@ upwork/<YYYY-MM-DD>-<job-slug>/
 
 ## Your profile
 
-Proof points come from `.aisd/profile.md` in your project. Copy the fictional example in
+Proof points, rates and terms come from `.aisd/profile.md` in your project. Copy the fictional example in
 `plugins/ai-systems-design/skills/upwork-job/references/profile.example.md` and replace
-every line. Without a profile, proposals make no credential claims.
+every line. Without a profile, proposals make no credential claims and leave price and
+terms as placeholders for you to fill.
 
 ## Optional follow-ons
 

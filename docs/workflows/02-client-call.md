@@ -12,18 +12,19 @@ today, a one-pager for the client's team, and an agenda for the next call.
 
 ## Beats
 
-Every beat completes with the core plugin alone. Where a beat prefers an add-on skill, it
-uses it when installed and an inline fallback otherwise.
+Every beat completes with the core plugin alone. A beat invokes an add-on skill only when
+it is installed and Claude may call it; otherwise it runs the method inline. The
+thinking-skills add-on is user-invoked only, so its methods always run inline.
 
 | Beat | Skill (add-on) | Output |
 |---|---|---|
 | 1. Clean input | internal | `CALL_NOTES.md` |
 | 2. Extract signal, then your read (coaching pause) | internal; `coaching-mode`; optional `firecrawl-lean`, `competitor-profiling`, `customer-research` (marketing-skills) | `ANALYSIS.md ## Signal`, `## User's read` |
-| 3. Surface assumptions | `thinking-socratic` (thinking-skills) | `## Hidden assumptions` |
-| 4. Root problem | `thinking-five-whys-plus` (thinking-skills) | `## Systemic root` |
-| 5. Job to be done | `thinking-jobs-to-be-done` (thinking-skills) | `## Job to be done` |
+| 3. Surface assumptions | inline (deeper: `thinking-socratic`, run by you) | `## Hidden assumptions` |
+| 4. Root problem | inline (deeper: `thinking-five-whys-plus`, run by you) | `## Systemic root` |
+| 5. Job to be done | inline (deeper: `thinking-jobs-to-be-done`, run by you) | `## Job to be done` |
 | 6. Design and diagram spec | internal; `cost-estimate`, `agent-pattern-ladder` | `## System design`, `## Diagram spec` |
-| 7. Full board | `ask-the-board` full mode | `## Board verdict` |
+| 7. Full board | `ask-the-board` full mode | `BOARDROOM.md`; synthesis in `## Board verdict` |
 | 8. Objections | `objection-destroyer` (hormozi-skills) | `## Objection handling` |
 | 9. Assemble | internal | `CLIENT_DELIVERABLE.md`, `NEXT_CALL.md` |
 
@@ -34,6 +35,7 @@ calls/<YYYY-MM-DD>-<client-slug>/
   CALL_NOTES.md
   ANALYSIS.md
   CLIENT_DELIVERABLE.md   follow-up message, then the one-pager
+  BOARDROOM.md            the eight-seat debate
   NEXT_CALL.md            agenda, commitments, talking points, questions
 ```
 

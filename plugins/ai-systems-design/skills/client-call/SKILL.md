@@ -1,22 +1,23 @@
 ---
 name: client-call
-description: Debriefs a call with a lead or client in about 15-20 minutes. Cleans a transcript, typed summary or dictation, extracts what was said and promised, finds the root problem, designs the system, runs the full advisor board and handles objections. Writes a follow-up message, a one-pager for their team and an agenda for the next call. Use for "just got off a call", "had a call with", "here's what we discussed", or pasted call notes. Not for a cold job post with no conversation yet: use /ai-systems-design:upwork-job.
+description: Debriefs a call with a lead or client in about 15-20 minutes. Use for "I just got off a call", "had a call with a client", "here's what we discussed", "help me follow up on this call", or pasted call notes, a transcript or dictation. Extracts what was said and promised, finds the root problem, designs the system, runs the advisor board and handles objections; writes a follow-up message, a one-pager and a next-call agenda. Not for a cold job post with no conversation yet: use the upwork-job skill.
 ---
 
 # Client call: debrief pipeline
 
-An orchestrator. It calls other skills where they exist and does the step itself when
-they don't, so it completes with only this plugin installed. Each beat adds a section to
+An orchestrator. It calls other skills where it can and does the step itself where it
+can't, so it completes with only this plugin installed. Each beat adds a section to
 `ANALYSIS.md`. About 15-20 minutes.
 
 Coaching is on by default (see `/ai-systems-design:coaching-mode`). The pause comes after Beat 2.
 
-## Trigger
+## Add-on skills: invoke or run inline
 
-- A pasted transcript (speaker labels, timestamps): mode A
-- A typed summary ("they said X, I told them Y"): mode B
-- Dictation (run-on text, no punctuation, self-corrections): mode C
-- `/ai-systems-design:client-call`, "just got off a call", "had a call with"
+Some beats name an add-on skill. Invoke it with the Skill tool only when it is available
+**and** Claude is allowed to call it; otherwise run the inline method in that beat and note
+"inline" in `ANALYSIS.md`. The `thinking-skills` add-on marks its skills as user-only
+(`disable-model-invocation`), so their methods always run inline here; the user can run
+them by hand afterwards for a deeper pass.
 
 ## Input modes (detected automatically)
 
@@ -53,37 +54,29 @@ Then pause: coaching-mode. Before the thinking beats, ask:
 Record the answers under `## User's read`. The next beats refine the user's thinking,
 not a parallel version. Skipped in fast mode.
 
-## Beat 3: surface assumptions
+## Beat 3: surface assumptions (inline)
 
-Invoke `/thinking-skills:thinking-socratic` (`thinking-skills` add-on) with the cleaned call. Capture
-what was assumed but never stated, what was vague, and what contradicted itself. Write
-under `## Hidden assumptions`.
+Go through the signal claim by claim and ask of each: what would have to be true for this
+to hold, how do we know, and what did they say that contradicts it? Keep the claims that
+rest on nothing said in the call. List each as "Assumed: ... / Evidence: ... / Question to
+ask: ...". Write under `## Hidden assumptions`. (The user can go deeper with
+`/thinking-skills:thinking-socratic`.)
 
-If `/thinking-skills:thinking-socratic` is not installed: go through the signal claim by claim and ask of
-each: what would have to be true for this to hold, how do we know, and what did they say
-that contradicts it? Keep the claims that rest on nothing said in the call. List each as
-"Assumed: ... / Evidence: ... / Question to ask: ...".
+## Beat 4: find the root problem (inline)
 
-## Beat 4: find the root problem
+Ask "why does this happen?" of the stated pain, then of each answer, until the answer is a
+process, incentive or constraint rather than an event (usually four to six steps). Write
+the chain out. Where a step branches, note both branches and follow the one the call gives
+most evidence for. The root is the last link the client could actually change. Write under
+`## Systemic root`. (Deeper pass for the user: `/thinking-skills:thinking-five-whys-plus`.)
 
-Invoke `/thinking-skills:thinking-five-whys-plus` (`thinking-skills` add-on) on the stated pain.
-Capture the systemic root versus the symptom described. Write under `## Systemic root`.
+## Beat 5: job to be done (inline)
 
-If `/thinking-skills:thinking-five-whys-plus` is not installed: ask "why does this happen?" of the stated
-pain, then of each answer, until the answer is a process, incentive or constraint rather
-than an event (usually four to six steps). Write the chain out. Where a step branches, note
-both branches and follow the one the call gives most evidence for. The root is the last
-link the client could actually change.
-
-## Beat 5: job to be done
-
-Invoke `/thinking-skills:thinking-jobs-to-be-done` (`thinking-skills` add-on). Capture the job they are
-hiring this system for. Write under `## Job to be done`.
-
-If `/thinking-skills:thinking-jobs-to-be-done` is not installed: write one sentence in the form "When
-[situation], they want to [motivation], so they can [outcome]", then name what they use
-today, the functional, emotional and social parts of the job, and the one outcome they will
-judge the work on. Quote the call wherever it supports a claim.
+Write one sentence in the form "When [situation], they want to [motivation], so they can
+[outcome]", then name what they use today, the functional, emotional and social parts of
+the job, and the one outcome they will judge the work on. Quote the call wherever it
+supports a claim. Write under `## Job to be done`. (Deeper pass for the user:
+`/thinking-skills:thinking-jobs-to-be-done`.)
 
 ## Beat 6: system design and diagram spec (internal)
 
@@ -92,8 +85,8 @@ stack, out of scope, client-specific risks. Write under `## System design`.
 
 - Default to the cheapest tool that reliably does the job; pay for more only for a named
   failure mode at this client's scale.
-- Start with a small, cheap model (e.g. Claude Haiku or GPT-4o-mini class) for
-  high-volume or simple steps.
+- Start with the cheapest current small model from a major provider for high-volume or
+  simple steps, priced with `/ai-systems-design:cost-estimate`.
 - Prefer managed services unless scale or compliance rule them out.
 - Run `/ai-systems-design:cost-estimate` for the monthly running cost and put it in the one-pager.
 - If the design climbs past a single call or a simple chain, run `/ai-systems-design:agent-pattern-ladder`.
@@ -104,10 +97,11 @@ Then write `## Diagram spec` in the format from
 
 ## Beat 7: full board
 
-Invoke `/ai-systems-design:ask-the-board` in `full` mode: eight seats, two rounds. Confirmed
-conversations earn the full board. This is client work: the Simplifier sharpens wording but
-must not cut scope the client asked for. Write under `## Board verdict`. Honour kill
-conditions in later beats.
+Invoke `/ai-systems-design:ask-the-board` in `full` mode (eight seats, two rounds,
+compact word limits) with the destination `calls/<YYYY-MM-DD>-<client-slug>/BOARDROOM.md`.
+Copy only the synthesis (tally, agreements, recommended actions, kill conditions) into
+`ANALYSIS.md ## Board verdict`. This is client work: the Simplifier sharpens wording but
+must not cut scope the client asked for. Honour kill conditions in later beats.
 
 ## Beat 8: handle the objections raised
 
@@ -115,7 +109,7 @@ Invoke `/hormozi-skills:objection-destroyer` (`hormozi-skills` add-on) with the 
 2. Capture the belief each objection reveals, the proof that shifts it and a ready-to-send
 answer. Write under `## Objection handling`.
 
-If `/hormozi-skills:objection-destroyer` is not installed: for each objection, name the belief behind it
+Inline method, when it is not available: for each objection, name the belief behind it
 (about the outcome, the timeline, the effort or you), the evidence that would change it
 (a demo, a pilot, a reference, a number), and a two-sentence answer that restates their
 concern in their words before answering it. Answer the belief, not the feeling.
@@ -126,6 +120,12 @@ concern in their words before answering it. Answer the belief, not the feeling.
   document for their team, split by `#` headers so either can be copied alone.
 - **`NEXT_CALL.md`**: agenda, talking points and gaps, drawn from Beat 2's open
   questions, Beat 3's assumptions and Beat 7's kill conditions.
+
+Prices come only from `.aisd/profile.md ## Rates` (sized to the budget signal); otherwise
+leave the `[PRICE ...]` placeholders. Never invent a price, a guarantee or a commitment
+the user has not stated. Running cost comes from `/ai-systems-design:cost-estimate`.
+Put a "Before sending" line at the top of `CLIENT_DELIVERABLE.md` listing every
+placeholder to fill and, in fast mode, every `[ASSUMED]` item.
 
 For a longer pitch, `/hormozi-skills:hormozi-pitch` (`hormozi-skills` add-on) can polish the
 follow-up. `/ai-systems-design:find-system` can surface similar logged systems as references.
@@ -162,17 +162,17 @@ See the board: <URL once built>
 - [Only what they would otherwise assume is included]
 
 ## Timeline
-- Week 1 (pilot, $X): ...
+- Week 1 (pilot): ...
 - Week 2: ...
 
 ## Cost
-- Pilot week: $X
-- Full build: $Y
-- Running cost: about $Z per month (APIs, hosting, maintenance)
+- Pilot week: [PRICE: from .aisd/profile.md ## Rates, or set before sending]
+- Full build: [PRICE: from .aisd/profile.md ## Rates, or set before sending]
+- Running cost: [from cost-estimate: low / expected / high per month]
 
-## Risk reversal
-If week 1 doesn't match what you saw on the board, we stop there. You owe nothing beyond
-the pilot fee.
+## Terms
+[Only terms from .aisd/profile.md ## Terms. Otherwise:
+OPTIONAL RISK REVERSAL: e.g. a paid pilot week with a stop point; confirm or delete.]
 ```
 
 ### NEXT_CALL.md
@@ -226,8 +226,8 @@ After the engagement is confirmed, log it with `/ai-systems-design:log-system` (
 - Mirror their language: if they said "AI agent", write "AI agent".
 - If three or more seats say NO and you can't answer them, the next call is a re-scoping
   call, not a pricing call. Say so in `NEXT_CALL.md`.
-- When an add-on skill is installed, invoke it with the Skill tool; don't imitate its
-  output. When it is not, use the inline fallback and say so in `ANALYSIS.md`.
+- An invoked skill's output is used as is; don't imitate a skill you could not invoke,
+  run the inline method instead.
 
 ## Anti-patterns
 

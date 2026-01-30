@@ -1,6 +1,6 @@
 ---
 name: find-system
-description: Searches the user's systems database (docs/systems/ in their project) for prior work by client, industry, tech stack, system type, status, tag or loose similarity. Returns ranked matches that cite the field that matched, plus the reusable pieces worth lifting. Use for "have I done this before", "what have I built for healthcare", "show me my RAG projects", "find something similar to this". Not for adding or updating entries: use /ai-systems-design:log-system.
+description: Searches the user's systems database (docs/systems/ in their project) for prior work. Use for "have I done this before", "what have I built for healthcare", "show me my RAG projects", "find something similar to this", "any past work I can cite". Matches by client, industry, tech stack, system type, status, tag or loose similarity, cites the field that matched, and lists reusable pieces worth lifting. Not for adding or updating entries: use the log-system skill.
 ---
 
 # Find system
@@ -65,6 +65,7 @@ fails and the first sign of each. Never invent matches to fill space.
 
 If the query is vague ("anything similar?"), ask one question first: "Similar by what:
 architecture, industry, tech stack or business model?"
+In fast mode, or with no answer, search all four and group the matches by dimension.
 
 ## Hard rules
 
@@ -73,4 +74,4 @@ architecture, industry, tech stack or business model?"
 - An empty result is a real signal. Don't pad it.
 - Always include the reusable section when there are matches.
 - Infer the status filter: "what have I shipped" means `delivered`; "what am I working on"
-  means `in-progress`. Ask if unclear.
+  means `in-progress`. If unclear, don't filter by status and show it in the table.

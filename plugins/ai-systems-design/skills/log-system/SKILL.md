@@ -1,6 +1,6 @@
 ---
 name: log-system
-description: Adds or updates an entry in the user's systems database, a markdown portfolio of every AI system they have built, are building, pitched or shelved. Writes docs/systems/<slug>.md with YAML frontmatter in the user's project and keeps the docs/systems/README.md index in step. Use for "log this system", "add to my portfolio", "save this to the systems db", "mark X as delivered", or after a pipeline finishes. Not for searching past work: use /ai-systems-design:find-system.
+description: Adds or updates an entry in the user's systems database, a markdown portfolio of every AI system they have built, are building, pitched or shelved. Use for "log this system", "add this to my portfolio", "save this to the systems db", "mark X as delivered", "update the status of Y", or after a pipeline finishes. Writes docs/systems/<slug>.md with YAML frontmatter in the user's project and keeps the docs/systems/README.md index in step. Not for searching past work: use the find-system skill.
 ---
 
 # Log system
@@ -39,22 +39,30 @@ log it", "fill from context"), fill from context and skip the questions.
 
 ## Detect context
 
-Before asking, look at the working directory:
+If the user names a folder ("log upwork/2026-07-01-voice-agent"), use it. Otherwise look at
+the working directory:
 
 - `upwork/<latest>/` recently changed: pre-fill from `JOB.md`, `ANALYSIS.md`,
   `CLIENT_DOC.md`. Source `upwork`, status `bidding`.
 - `calls/<latest>/` recently changed: pre-fill from `CALL_NOTES.md`, `ANALYSIS.md`,
   `CLIENT_DELIVERABLE.md`. Ask for the source (referral, inbound, outbound).
-- `ideas/<latest>/` recently changed: pre-fill from `IDEA.md` and `VERDICT.md`.
-  Source `personal`, status `idea` (or `shelved` if the verdict was SHELVE).
+- `ideas/<latest>/` or `ideas/shelved/<latest>/` recently changed: pre-fill from
+  `IDEA.md` and `VERDICT.md`. Source `personal`; status `idea`, or `shelved` when
+  the folder is under `ideas/shelved/` or the verdict was SHELVE.
 - None of these: ask the user for the source.
 
 Show pre-filled fields as a draft for the user to confirm or edit.
 
+In fast mode ("just log it", "fill from context"), skip the questions and the confirmation:
+write the entry straight away. A source that cannot be inferred is `null`. The report
+lists every field that was inferred or left null.
+
 ## Entry format
 
-Path: `docs/systems/<YYYY-MM-DD>-<slug>.md`. The slug is the first three to five words
-of the name in kebab case; the date is `date_started`. Use the frontmatter and sections in
+Path: `docs/systems/<slug>.md`, where `<slug>` is `<date_started>-<name-words>`: the
+start date followed by the first three to five words of the name in kebab case (for
+example `2026-06-09-help-center-agent`). The slug already contains the date; never add it
+twice. Use the frontmatter and sections in
 [references/entry-template.md](references/entry-template.md).
 
 ## Index format
@@ -74,8 +82,10 @@ Status emoji: 💡 idea, 📩 bidding, ✅ confirmed, 🟡 in-progress, 🟢 del
 
 1. Detect context.
 2. Ask the three coaching questions (unless fast mode).
-3. Draft the entry, show it, ask "anything to fix before this is final?"
-4. On confirmation, write `docs/systems/<slug>.md`, then insert the row at the top of the
+3. Draft the entry, show it, ask "anything to fix before this is final?" (skipped in fast
+   mode).
+4. On confirmation (or straight away in fast mode), write `docs/systems/<slug>.md`, then
+   insert the row at the top of the
    index and write it back.
 5. Report: "Logged as `<slug>`. Index has N systems."
 
@@ -96,6 +106,7 @@ For "update X to delivered" or "mark Y as shelved":
 - No invented fields. Unknown values are `null`; an anonymous client is `undisclosed`.
   Never invent a price.
 - Frontmatter is valid YAML; quote strings with special characters.
-- Required fields: name, status, system_type, source. Everything else may be null; don't
+- Required fields: name, status, system_type. `source` is required unless it cannot be
+  inferred in fast mode, when it is `null`. Everything else may be null; don't
   prompt for every optional field.
 - Leave the after-delivery sections blank until the status is delivered.

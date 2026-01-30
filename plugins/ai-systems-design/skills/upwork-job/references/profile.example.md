@@ -1,8 +1,8 @@
 # Example profile (fictional)
 
 Copy this file to `.aisd/profile.md` in your own project and replace every line with your
-real experience. `/ai-systems-design:upwork-job` reads it to pick one proof point per proposal. Everything
-below is invented for illustration: do not send it to a client.
+real experience. The upwork-job and client-call skills read it for proof points, your rates
+and the terms you offer. Everything below is invented for illustration: do not send it to a client.
 
 Each proof point is one sentence about a constraint you have handled, tagged with the kind
 of client it fits. Keep only claims you can back up on a call.
@@ -19,6 +19,17 @@ of client it fits. Keep only claims you can back up on a call.
   three weeks, with an eval set that grew from 20 to 200 cases.
 - **breadth**: Delivered nine automation and retrieval systems for clients in retail,
   legal and logistics.
+
+## Rates
+
+- Pilot week: $1,500
+- Fixed-price builds: from $4,000, quoted per scope
+- Hourly: $85
+
+## Terms
+
+- Paid pilot week; either side can stop after it, and nothing beyond the pilot fee is owed.
+- Milestone payments: 40% at start, 60% at delivery.
 
 ## Links (optional)
 
