@@ -17,7 +17,7 @@ research and sources in [research.md](research.md); anything waiting on the owne
 | trufflehog git (unverified included) | all refs | 0 findings |
 | grep: `.pem`, `.env`, service-account JSON | all refs | none committed. A local `.env` (Firecrawl, Notion, Miro keys) was always gitignored. |
 | grep: IPv4, phone, email, home paths, owner name | all refs | only placeholders (`user@example.com`, `/Users/name/...`) inside third-party skills |
-| manual review | original files | personal career proof points in `upwork-job`, a personal Notion database id in `scripts/track-application.sh`, one real company name in an example table. All removed before the first public commit. |
+| manual review | original files | personal career proof points in the bid pipeline (now `job-post`), a personal Notion database id in `scripts/track-application.sh`, one real company name in an example table. All removed before the first public commit. |
 
 Nothing needed revoking. The old commits carry a personal university address as author and
 committer; every commit on `oss-main` uses the GitHub noreply address instead (repo-local

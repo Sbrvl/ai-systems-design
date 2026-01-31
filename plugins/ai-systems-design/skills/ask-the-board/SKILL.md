@@ -1,6 +1,6 @@
 ---
 name: ask-the-board
-description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself: use the upwork-job, client-call or novel-idea skill.
+description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself: use the job-post, client-call or novel-idea skill.
 ---
 
 # Ask the board
@@ -56,8 +56,8 @@ with or endorsed by the people named, and they do not speak for them.
 
 ### The Simplifier's scope rule
 
-- **Client work** (`/ai-systems-design:upwork-job`, `/ai-systems-design:client-call`, or any proposal answering a client's
-  brief): the Simplifier sharpens the pitch and strips fluff from the wording. It must not
+- **Client work** (`/ai-systems-design:job-post`, `/ai-systems-design:client-call`, or any proposal
+  answering a client's brief): the Simplifier sharpens the pitch and strips fluff from the wording. It must not
   cut a deliverable the client asked for. Removing requested scope without the client's
   agreement breaks trust and the proposal.
 - **Own ideas** (`/ai-systems-design:novel-idea`, or anything without a client): the Simplifier may cut
@@ -67,7 +67,7 @@ with or endorsed by the people named, and they do not speak for them.
 
 | Mode | Seats | Rounds | Words per seat | About | Used by |
 |---|---|---|---|---|---|
-| `mini` | Engineer, Dealmaker, Simplifier | R1 only | up to 150 | 2 min | upwork-job; any pipeline that names no mode |
+| `mini` | Engineer, Dealmaker, Simplifier | R1 only | up to 150 | 2 min | job-post; any pipeline that names no mode |
 | `full` | all eight | R1 + R2 | R1 up to 250, R2 up to 150 | 4 min | client-call; direct requests (default) |
 | `veto` | all eight | R1 + R2 | as full | 4 min | novel-idea |
 | `deep` | all eight | R1 + R2 | R1 500-800, R2 250-400 | 10+ min | direct requests only, when the user asks for depth |

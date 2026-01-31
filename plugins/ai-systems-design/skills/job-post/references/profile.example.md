@@ -1,7 +1,7 @@
 # Example profile (fictional)
 
 Copy this file to `.aisd/profile.md` in your own project and replace every line with your
-real experience. The upwork-job and client-call skills read it for proof points, your rates
+real experience. The job-post and client-call skills read it for proof points, your rates
 and the terms you offer. Everything below is invented for illustration: do not send it to a client.
 
 Each proof point is one sentence about a constraint you have handled, tagged with the kind

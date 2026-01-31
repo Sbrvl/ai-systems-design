@@ -1,11 +1,12 @@
 # Diagram spec formats
 
-The diagram spec is a section of `ANALYSIS.md` that a person or a tool turns into a board.
+The diagram spec (a `## Diagram spec` section or a `DIAGRAM.md` file) is what a person or a
+tool turns into a board.
 With the `miro` add-on installed (it ships Miro's MCP server), ask Claude to draw the spec
 on a Miro board. Without it, the spec is detailed enough to draw by hand in any
 whiteboard tool.
 
-## system-build: architecture diagram
+## Build work: architecture diagram
 
 Groupings: user-facing, AI, data, integrations. Boxes carry a one-line description; arrows
 are labelled with what flows. Colours: blue = AI, green = integrations, orange = data
@@ -21,7 +22,7 @@ Required annotations (they separate a design from a screenshot of a generic stac
 - **"Out of scope"** (grey, bottom right): only when the brief has a real ambiguity the
   client would stumble into. Never list things they did not ask about.
 
-## strategy-consulting: strategy canvas
+## Advice work: strategy canvas
 
 Pick the layout that makes the client's problem most legible:
 
@@ -38,7 +39,7 @@ Include notes for "What we do first", "Why this order" and "What we won't touch"
 before/after comparison. Colours: red = current pain, green = proposed, yellow = open
 question, blue = metric.
 
-## hybrid
+## Both
 
 A split board: architecture on the left, rollout roadmap on the right, and a labelled
 connector showing how the system powers the strategy.

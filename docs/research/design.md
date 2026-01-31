@@ -200,7 +200,7 @@ Notes: dark mode follows the OS by default and a header toggle writes `data-them
 
 ### Landing hero
 - Pentagram scale: `--text-4xl` Newsreader, weight 400, `--lh-4xl`, `--tracking-tight`, `text-wrap: balance` (Notion). One-line subhead in Inter `--text-lg`, `--text-muted`, max 52ch.
-- Directly under it, the catalogue search (below) at full width — the hero *is* the search, as on Airbnb and Stripe Docs. Under that, four pipeline cards (Upwork bid, Client call, Novel idea, Perfect Path) in a 4-col grid (Linear goes 4-col ≥1024px), each a sunken surface, `--radius-lg`, number + imperative title + one sentence (Linear Method tone).
+- Directly under it, the catalogue search (below) at full width — the hero *is* the search, as on Airbnb and Stripe Docs. Under that, three pipeline cards (Job post, Client call, Novel idea) in a 3-col grid, each a sunken surface, `--radius-lg`, number + imperative title + one sentence (Linear Method tone).
 - A quiet count line: "~100 skills · 4 pipelines · last eval run <date>". No gradients, no illustration; whitespace `--space-9` above, `--space-8` below.
 - Motion: on load, nothing animates except a 240ms `--ease-calm` fade-up (8px) of the card row. Respect reduced motion.
 

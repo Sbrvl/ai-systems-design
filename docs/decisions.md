@@ -61,7 +61,7 @@ consequences.
 
 ## D5. Proof points live in the user's project, not the plugin
 
-- **Decision:** `/upwork-job` reads `.aisd/profile.md` from the user's project (an example
+- **Decision:** `/job-post` (formerly the bid pipeline) reads `.aisd/profile.md` from the user's project (an example
   ships as `profile.example.md`). Without a profile it writes proposals without credential
   claims and never invents any.
 - **Unanimous.**

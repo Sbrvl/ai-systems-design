@@ -14,13 +14,13 @@ call, pressure-test an idea, and stress-test the result with an advisor board.
 ```
 
 The core plugin is prompt text only. Skills from a plugin are namespaced, so you call them
-as `/ai-systems-design:upwork-job`. Claude also picks them up from what you paste.
+as `/ai-systems-design:job-post`. Claude also picks them up from what you paste.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `/ai-systems-design:upwork-job` | Turns a pasted job post into an analysis, a client document, a diagram spec, a Loom script and a proposal |
+| `/ai-systems-design:job-post` | Turns a job or work posting, RFP or client brief into a short analysis, a cost line and a reply |
 | `/ai-systems-design:client-call` | Turns call notes or a transcript into the real problem, an architecture, objections and a follow-up |
 | `/ai-systems-design:novel-idea` | Pressure-tests your own idea and returns BUILD, PILOT or SHELVE with a 7-day plan |
 | `/ai-systems-design:ask-the-board` | Runs a proposal or design past eight advisor archetypes, two rounds, with votes |
@@ -38,8 +38,8 @@ whole upstream pack, so install only the ones you want, for example
 | Add-on | Skills in the pack | Used by |
 |---|---|---|
 | `thinking-skills` | 28 | user-invoked only: the pipelines apply the same methods inline; run these yourself for a deeper pass |
-| `hormozi-skills` | 18 | upwork-job, client-call, novel-idea |
-| `marketing-skills` | 53 | upwork-job, client-call, novel-idea (only when the market or end user is unclear) |
+| `hormozi-skills` | 18 | client-call, novel-idea |
+| `marketing-skills` | 53 | client-call, novel-idea (only when the market or end user is unclear) |
 | `miro` | 3 + an MCP server | drawing the diagram spec on a Miro board |
 | `firecrawl-lean` | 1 | live web research |
 

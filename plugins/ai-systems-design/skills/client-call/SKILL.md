@@ -1,6 +1,6 @@
 ---
 name: client-call
-description: Debriefs a call with a lead or client in about 15-20 minutes. Use for "I just got off a call", "had a call with a client", "here's what we discussed", "help me follow up on this call", or pasted call notes, a transcript or dictation. Extracts what was said and promised, finds the root problem, designs the system, runs the advisor board and handles objections; writes a follow-up message, a one-pager and a next-call agenda. Not for a cold job post with no conversation yet: use the upwork-job skill.
+description: Debriefs a call with a lead or client in about 15-20 minutes. Use for "I just got off a call", "had a call with a client", "here's what we discussed", "help me follow up on this call", or pasted call notes, a transcript or dictation. Extracts what was said and promised, finds the root problem, designs the system, runs the advisor board and handles objections; writes a follow-up message, a one-pager and a next-call agenda. Not for a job posting with no conversation yet: use the job-post skill.
 ---
 
 # Client call: debrief pipeline
@@ -92,8 +92,8 @@ stack, out of scope, client-specific risks. Write under `## System design`.
 - If the design climbs past a single call or a simple chain, run `/ai-systems-design:agent-pattern-ladder`.
 
 Then write `## Diagram spec` in the format from
-[../upwork-job/references/diagram-spec.md](../upwork-job/references/diagram-spec.md)
-(`system-build` unless the call was about strategy).
+[../job-post/references/diagram-spec.md](../job-post/references/diagram-spec.md)
+(the build layout unless the call was about strategy).
 
 ## Beat 7: full board
 

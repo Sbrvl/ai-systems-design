@@ -1,6 +1,6 @@
 ---
 name: novel-idea
-description: Pressure-tests the user's own idea for an AI system or product in about 15-20 minutes and returns BUILD, PILOT or SHELVE with a 7-day plan. Use for "I have an idea", "I'm thinking of building", "what if I built", "should I build this", "is this idea any good". Argues the case for and against, sizes the market, designs the cheapest validation experiment, sketches an MVP, runs the advisor board with vetoes and weighs opportunity cost. Not for client work answering a brief or a call: use the upwork-job or client-call skill.
+description: Pressure-tests the user's own idea for an AI system or product in about 15-20 minutes and returns BUILD, PILOT or SHELVE with a 7-day plan. Use for "I have an idea", "I'm thinking of building", "what if I built", "should I build this", "is this idea any good". Argues the case for and against, sizes the market, designs the cheapest validation experiment, sketches an MVP, runs the advisor board with vetoes and weighs opportunity cost. Not for client work answering a brief or a call: use the job-post or client-call skill.
 ---
 
 # Novel idea: pressure-test pipeline

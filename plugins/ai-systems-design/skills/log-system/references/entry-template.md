@@ -9,13 +9,13 @@ status: idea  # idea | bidding | confirmed | in-progress | delivered | shelved
 system_type:  # rag-agent | data-pipeline | classifier | automation | chatbot | recommender | content-generation | analytics | voice | multimodal | other
 tech_stack: []
 miro_url: null
-upwork_url: null
+posting_url: null
 repo_url: null
 demo_url: null
 price: null
 price_model: null  # fixed | hourly | retainer | revshare | personal
 budget_signal: null  # low | medium | high
-source:  # upwork | referral | inbound | outbound | personal
+source:  # posting | referral | inbound | outbound | personal
 tags: []
 ---
 
@@ -44,7 +44,7 @@ constraint, the data quality problem, the hallucination guard, the cost optimisa
 deal.>
 
 ## Linked artifacts
-- Upwork bid: `../../upwork/<slug>/`
+- Job posting: `../../jobs/<slug>/`
 - Call notes: `../../calls/<slug>/`
 - Idea folder: `../../ideas/<slug>/`
 - Board: <URL>

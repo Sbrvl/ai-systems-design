@@ -10,7 +10,7 @@
     {
       "name": "ai-systems-design",
       "source": "./plugins/ai-systems-design",
-      "description": "The core: three pipelines (upwork-job, client-call, novel-idea), the advisor board and a systems portfolio. Prompt text only.",
+      "description": "The core: three pipelines (job-post, client-call, novel-idea), the advisor board and a systems portfolio. Prompt text only.",
       "category": "productivity",
       "tags": [
         "ai-systems",

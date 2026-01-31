@@ -20,7 +20,7 @@ the templates.
 ## Trigger
 
 - "log this", "save this system", "add to portfolio", "add to systems db"
-- The user just finished `/ai-systems-design:upwork-job`, `/ai-systems-design:client-call` or `/ai-systems-design:novel-idea`
+- The user just finished `/ai-systems-design:job-post`, `/ai-systems-design:client-call` or `/ai-systems-design:novel-idea`
 - A status change: idea, bidding, confirmed, in-progress, delivered, shelved
 
 ## Coaching (default)
@@ -39,11 +39,11 @@ log it", "fill from context"), fill from context and skip the questions.
 
 ## Detect context
 
-If the user names a folder ("log upwork/2026-07-01-voice-agent"), use it. Otherwise look at
+If the user names a folder ("log jobs/2026-07-01-voice-agent"), use it. Otherwise look at
 the working directory:
 
-- `upwork/<latest>/` recently changed: pre-fill from `JOB.md`, `ANALYSIS.md`,
-  `CLIENT_DOC.md`. Source `upwork`, status `bidding`.
+- `jobs/<latest>/` recently changed: pre-fill from `POSTING.md`, `ANALYSIS.md`,
+  `PROPOSAL.md`. Source `posting`, status `bidding`.
 - `calls/<latest>/` recently changed: pre-fill from `CALL_NOTES.md`, `ANALYSIS.md`,
   `CLIENT_DELIVERABLE.md`. Ask for the source (referral, inbound, outbound).
 - `ideas/<latest>/` or `ideas/shelved/<latest>/` recently changed: pre-fill from

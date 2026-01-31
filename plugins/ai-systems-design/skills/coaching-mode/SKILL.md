@@ -36,7 +36,7 @@ Record the user's answers verbatim so later beats build on them:
 
 | Skill | Destination |
 |---|---|
-| upwork-job | `ANALYSIS.md ## User's read` |
+| job-post | `ANALYSIS.md ## User's read` |
 | client-call | `ANALYSIS.md ## User's read` |
 | novel-idea | `IDEA.md ## User's read` |
 | log-system | the entry's "One-line", "What's interesting technically" and "What makes it a good business" sections |
