@@ -1,6 +1,6 @@
 ---
 name: client-call
-description: Debriefs a call with a lead or client in about 15-20 minutes. Use for "I just got off a call", "had a call with a client", "here's what we discussed", "help me follow up on this call", or pasted call notes, a transcript or dictation. Extracts what was said and promised, finds the root problem, designs the system, runs the advisor board and handles objections; writes a follow-up message, a one-pager and a next-call agenda. Not for a job posting with no conversation yet: use the job-post skill.
+description: Debriefs a call with a lead or client in about 15-20 minutes. Use for "I just got off a call", "had a call with a client", "here's what we discussed", "help me follow up on this call", or pasted call notes, a transcript or dictation. Extracts what was said and promised, finds the root problem, designs the system, runs the advisor board and handles objections; writes a follow-up message, a one-pager and a next-call agenda. Not for a job posting with no conversation yet; use the job-post skill.
 ---
 
 # Client call: debrief pipeline

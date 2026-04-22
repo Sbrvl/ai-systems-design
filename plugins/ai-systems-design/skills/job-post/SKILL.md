@@ -1,6 +1,6 @@
 ---
 name: job-post
-description: Turns a job or work posting into a short analysis and a reply. Use for "here's a job posting", "should I bid on this", "help me respond to this RFP", "write a proposal for this brief", or a pasted freelance post, job board listing, RFP or client email brief. Finds the real need, sketches the system with a running-cost line, runs a quick advisor check and drafts the reply. Not for a lead you have already spoken to: use the client-call skill.
+description: Turns a job or work posting into a short analysis and a reply. Use for "here's a job posting", "should I bid on this", "help me respond to this RFP", "write a proposal for this brief", or a pasted freelance post, job board listing, RFP or client email brief. Finds the real need, sketches the system with a running-cost line, runs a quick advisor check and drafts the reply. Not for a lead you have already spoken to; use the client-call skill.
 ---
 
 # Job post: from posting to reply

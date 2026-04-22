@@ -1,6 +1,6 @@
 ---
 name: ask-the-board
-description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself: use the job-post, client-call or novel-idea skill.
+description: Stress-tests an AI system proposal, offer, plan or architecture with eight advisor archetypes (Engineer, Dealmaker, Steward, Networker, Humanist, Simplifier, Marketer, Architect). Use for "ask the board", "what would the board say", "stress-test this proposal", "poke holes in this design", "review my pitch before I send it". Each seat argues and votes YES, NO or CONDITIONAL, then rebuts the others; writes the debate, vote tracker and synthesis. Not for drafting the proposal itself; use the job-post, client-call or novel-idea skill.
 ---
 
 # Ask the board

@@ -1,6 +1,6 @@
 ---
 name: log-system
-description: Adds or updates an entry in the user's systems database, a markdown portfolio of every AI system they have built, are building, pitched or shelved. Use for "log this system", "add this to my portfolio", "save this to the systems db", "mark X as delivered", "update the status of Y", or after a pipeline finishes. Writes docs/systems/<slug>.md with YAML frontmatter in the user's project and keeps the docs/systems/README.md index in step. Not for searching past work: use the find-system skill.
+description: Adds or updates an entry in the user's systems database, a markdown portfolio of every AI system they have built, are building, pitched or shelved. Use for "log this system", "add this to my portfolio", "save this to the systems db", "mark X as delivered", "update the status of Y", or after a pipeline finishes. Writes docs/systems/{slug}.md with YAML frontmatter in the user's project and keeps the docs/systems/README.md index in step. Not for searching past work; use the find-system skill.
 ---
 
 # Log system

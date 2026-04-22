@@ -1,6 +1,6 @@
 ---
 name: coaching-mode
-description: Defines how the ai-systems-design pipelines coach instead of answer. Use when the user says "coach me", "ask me first", "don't just give me the answer", "help me think this through", or when a pipeline reaches a pause point. Captures the input, asks for the user's own read, refines their draft rather than writing a parallel one, and probes reliability, blast radius and cost. "Just do it", "no questions" or "skip the coaching" switch it off. Not a review: for a stress test use the ask-the-board skill.
+description: Defines how the ai-systems-design pipelines coach instead of answer. Use when the user says "coach me", "ask me first", "don't just give me the answer", "help me think this through", or when a pipeline reaches a pause point. Captures the input, asks for the user's own read, refines their draft rather than writing a parallel one, and probes reliability, blast radius and cost. "Just do it", "no questions" or "skip the coaching" switch it off. Not a review; for a stress test use the ask-the-board skill.
 ---
 
 # Coaching mode

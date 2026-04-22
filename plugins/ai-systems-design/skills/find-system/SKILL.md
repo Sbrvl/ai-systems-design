@@ -1,6 +1,6 @@
 ---
 name: find-system
-description: Searches the user's systems database (docs/systems/ in their project) for prior work. Use for "have I done this before", "what have I built for healthcare", "show me my RAG projects", "find something similar to this", "any past work I can cite". Matches by client, industry, tech stack, system type, status, tag or loose similarity, cites the field that matched, and lists reusable pieces worth lifting. Not for adding or updating entries: use the log-system skill.
+description: Searches the user's systems database (docs/systems/ in their project) for prior work. Use for "have I done this before", "what have I built for healthcare", "show me my RAG projects", "find something similar to this", "any past work I can cite". Matches by client, industry, tech stack, system type, status, tag or loose similarity, cites the field that matched, and lists reusable pieces worth lifting. Not for adding or updating entries; use the log-system skill.
 ---
 
 # Find system
