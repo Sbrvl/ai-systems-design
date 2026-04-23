@@ -48,8 +48,8 @@ addopts = "-q --cov=aisd --cov-report=term-missing:skip-covered --cov-fail-under
 [dependency-groups]
 dev = [
     "mypy>=1.20.2",
-    "pytest>=9.0.2",
+    "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
-    "ruff>=0.15.8",
+    "ruff>=0.15.10",
     "types-pyyaml>=6.0.12.20261217",
 ]
