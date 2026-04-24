@@ -1,0 +1,54 @@
+from conftest import RepoFactory
+
+from aisd.checks import links
+from aisd.checks.links import heading_slugs
+
+
+def test_slugs_follow_github_rules() -> None:
+    text = "# Hello, World!\n## Client Call — debrief\n## `code` Title\n# Hello, World!\n"
+    assert heading_slugs(text) == {
+        "hello-world",
+        "client-call--debrief",
+        "code-title",
+        "hello-world-1",
+    }
+
+
+def test_headings_in_fences_are_not_slugs() -> None:
+    assert heading_slugs("```\n# Not a heading\n```\n") == set()
+
+
+def test_good_links_pass(make_repo: RepoFactory) -> None:
+    root = make_repo(
+        {
+            "README.md": "[a](docs/guide.md#set-up) ![img](docs/pic.png) [top](#readme)\n"
+            "[web](https://example.com/x.md) [mail](mailto:a@example.com)\n# Readme\n",
+            "docs/guide.md": "## Set up\n[back](../README.md)\n",
+            "docs/pic.png": "png",
+        }
+    )
+    assert links.check(root) == []
+
+
+def test_broken_file_and_anchor(make_repo: RepoFactory) -> None:
+    root = make_repo(
+        {
+            "README.md": "intro\n[gone](missing.md)\n[bad](docs/guide.md#nope)\n",
+            "docs/guide.md": "## Set up\n",
+        }
+    )
+    findings = links.check(root)
+    assert [(f.line, f.check) for f in findings] == [(2, "links"), (3, "links")]
+    assert "missing.md" in findings[0].message
+    assert "#nope" in findings[1].message
+
+
+def test_links_in_code_are_ignored(make_repo: RepoFactory) -> None:
+    root = make_repo({"README.md": "```md\n[x](missing.md)\n```\n`[y](gone.md)`\n"})
+    assert links.check(root) == []
+
+
+def test_untracked_files_are_ignored(make_repo: RepoFactory) -> None:
+    root = make_repo({})
+    (root / "scratch.md").write_text("[x](missing.md)\n")
+    assert links.check(root) == []
