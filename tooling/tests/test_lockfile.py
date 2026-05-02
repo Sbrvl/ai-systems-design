@@ -26,8 +26,20 @@ MARKETPLACE = {
 }
 
 TREES = {
-    "acme/solo": ["skills/zeta/SKILL.md", "skills/alpha/SKILL.md", "skills/alpha/ref.md"],
-    "acme/mono": ["plugins/nested/skills/inner/SKILL.md", "plugins/other/skills/outer/SKILL.md"],
+    "acme/solo": [
+        "skills/zeta/SKILL.md",
+        "skills/alpha/SKILL.md",
+        "skills/alpha/ref.md",
+        "tests/fixtures/skills/fake/SKILL.md",
+        ".claude/skills/bar/SKILL.md",
+        "commands/sync.md",
+        "commands/nested/deep.md",
+    ],
+    "acme/mono": [
+        "plugins/nested/skills/inner/SKILL.md",
+        "plugins/nested/tests/skills/fixture/SKILL.md",
+        "plugins/other/skills/outer/SKILL.md",
+    ],
 }
 
 
@@ -52,8 +64,8 @@ def test_lock_is_deterministic(make_repo: RepoFactory, monkeypatch: pytest.Monke
     written = (root / ".claude-plugin/addons.lock.json").read_text()
     assert json.loads(written) == {
         "addons": {
-            "nested": {"sha": "2" * 40, "skills": ["inner"]},
-            "solo": {"sha": "1" * 40, "skills": ["alpha", "zeta"]},
+            "nested": {"commands": [], "sha": "2" * 40, "skills": ["inner"]},
+            "solo": {"commands": ["sync"], "sha": "1" * 40, "skills": ["alpha", "zeta"]},
         },
         "generated_from": "marketplace.json",
     }
@@ -72,3 +84,10 @@ def test_network_error_raises_lock_error(
     with pytest.raises(lockfile.LockError, match="acme/solo"):
         lockfile.write_lock(root)
     assert not Path(root / ".claude-plugin/addons.lock.json").exists()
+
+
+def test_unpinned_addon_is_not_locked(make_repo: RepoFactory) -> None:
+    marketplace = {"plugins": [{"name": "loose", "source": {"source": "github", "repo": "a/b"}}]}
+    root = make_repo({".claude-plugin/marketplace.json": json.dumps(marketplace)})
+    with pytest.raises(lockfile.LockError, match="'loose' is not pinned"):
+        lockfile.write_lock(root)

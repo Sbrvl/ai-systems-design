@@ -18,6 +18,13 @@ build-backend = "uv_build"
 
 [tool.aisd]
 context_budget_tokens = 2000
+# Claude Code built-in slash commands; the add-on check accepts these as references.
+builtin_commands = [
+    "add-dir", "agents", "clear", "compact", "config", "context", "cost", "doctor", "exit",
+    "export", "help", "hooks", "init", "login", "logout", "mcp", "memory", "model",
+    "permissions", "plugin", "pr-comments", "release-notes", "resume", "review", "rewind",
+    "security-review", "status", "statusline", "usage",
+]
 
 [tool.ruff]
 line-length = 100

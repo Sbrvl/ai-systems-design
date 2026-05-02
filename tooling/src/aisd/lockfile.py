@@ -5,13 +5,15 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from aisd.repo import PluginSource, load_marketplace
 
 LOCK_PATH = Path(".claude-plugin/addons.lock.json")
 TREE_URL = "https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1"
-SKILL_PATH = re.compile(r"(?:^|/)skills/([^/]+)/SKILL\.md$")
+# Claude Code loads only these, relative to the plugin root.
+SKILL_PATH = re.compile(r"^skills/([^/]+)/SKILL\.md$")
+COMMAND_PATH = re.compile(r"^commands/([^/]+)\.md$")
 GITHUB_URL = re.compile(r"^https://github\.com/([^/]+/[^/]+?)(?:\.git)?/?$")
 
 
@@ -22,6 +24,7 @@ class LockError(Exception):
 class AddonEntry(BaseModel):
     sha: str
     skills: list[str]
+    commands: list[str] = Field(default_factory=list)
 
 
 class AddonsLock(BaseModel):
@@ -62,22 +65,25 @@ def fetch_tree(repo: str, sha: str) -> list[str]:
     return [item.path for item in tree.tree]
 
 
-def addon_skills(source: PluginSource) -> list[str]:
+def addon_entry(name: str, source: PluginSource) -> AddonEntry:
+    if source.sha is None:
+        raise LockError(f"add-on '{name}' is not pinned to a sha in marketplace.json")
     prefix = f"{source.path.strip('/')}/" if source.path else ""
-    paths = fetch_tree(github_repo(source), source.sha)
-    matches = (SKILL_PATH.search(p.removeprefix(prefix)) for p in paths if p.startswith(prefix))
-    return sorted({match[1] for match in matches if match})
+    tree = fetch_tree(github_repo(source), source.sha)
+    paths = [p.removeprefix(prefix) for p in tree if p.startswith(prefix)]
+
+    def names(pattern: re.Pattern[str]) -> list[str]:
+        return sorted({m[1] for p in paths if (m := pattern.match(p))})
+
+    return AddonEntry(sha=source.sha, skills=names(SKILL_PATH), commands=names(COMMAND_PATH))
 
 
 def write_lock(root: Path) -> AddonsLock:
     addons = load_marketplace(root).addons()
     lock = AddonsLock(
         generated_from="marketplace.json",
-        addons={
-            name: AddonEntry(sha=source.sha, skills=addon_skills(source))
-            for name, source in addons.items()
-        },
+        addons={name: addon_entry(name, source) for name, source in addons.items()},
     )
     text = json.dumps(lock.model_dump(), indent=2, sort_keys=True) + "\n"
-    (root / LOCK_PATH).write_text(text)
+    (root / LOCK_PATH).write_text(text, encoding="utf-8")
     return lock

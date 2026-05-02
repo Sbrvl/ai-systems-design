@@ -54,6 +54,67 @@ def test_sha_mismatch_and_missing_addon(make_repo: RepoFactory) -> None:
     assert "extras" in missing
 
 
+def test_paths_fences_and_code_are_not_references(make_repo: RepoFactory) -> None:
+    body = (
+        "Run `cd /tmp` and `/tmp/x`, see /etc/hosts and https://a.io/x.\n```sh\n/not-a-skill\n```\n"
+    )
+    assert repo_with(make_repo, body) == []
+
+
+def test_code_span_starting_with_an_invocation_is_checked(make_repo: RepoFactory) -> None:
+    [message] = repo_with(make_repo, "Type `/missing-skill now`.\n")
+    assert "/missing-skill" in message
+
+
+def test_builtins_and_declared_aliases_pass(make_repo: RepoFactory) -> None:
+    root = make_repo(
+        {
+            "plugins/core/skills/main/SKILL.md": (
+                "---\nname: main\ndescription: Board review. Triggers on /boardroom.\n---\n"
+                "Run /help, then /boardroom.\n"
+            ),
+            "plugins/core/skills/other/SKILL.md": skill("other", "Or /boardroom.\n"),
+            ".claude-plugin/addons.lock.json": json.dumps(LOCK),
+        }
+    )
+    assert addons.check(root) == []
+
+
+def test_commands_are_invocable(make_repo: RepoFactory) -> None:
+    lock = {
+        "generated_from": "marketplace.json",
+        "addons": {"extras": {"sha": "a" * 40, "skills": [], "commands": ["diagram"]}},
+    }
+    root = make_repo(
+        {
+            "plugins/core/skills/main/SKILL.md": skill("main", "Use /diagram and /sync.\n"),
+            "plugins/core/commands/sync.md": "Sync.\n",
+            ".claude-plugin/addons.lock.json": json.dumps(lock),
+        }
+    )
+    assert addons.check(root) == []
+
+
+def test_unpinned_addons_are_reported(make_repo: RepoFactory) -> None:
+    marketplace = {
+        "plugins": [
+            {"name": "loose", "source": {"source": "github", "repo": "a/b", "ref": "main"}},
+            {"name": "short", "source": {"source": "github", "repo": "a/c", "sha": "abc"}},
+            {"name": "packaged", "source": {"source": "npm", "package": "x"}},
+        ]
+    }
+    root = make_repo(
+        {
+            ".claude-plugin/marketplace.json": json.dumps(marketplace),
+            ".claude-plugin/addons.lock.json": json.dumps(
+                {"generated_from": "marketplace.json", "addons": {}}
+            ),
+        }
+    )
+    messages = [f.message for f in addons.check(root)]
+    assert sum("not pinned to a 40-character commit sha" in m for m in messages) == 3
+
+
 def test_missing_lock_file(make_repo: RepoFactory) -> None:
     root = make_repo({"plugins/core/skills/main/SKILL.md": skill("main")})
     [finding] = addons.check(root)

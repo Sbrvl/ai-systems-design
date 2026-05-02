@@ -20,6 +20,9 @@ MARKETPLACE = {
 }
 
 
+TOOL_CONFIG = '[tool.aisd]\ncontext_budget_tokens = 2000\nbuiltin_commands = ["help"]\n'
+
+
 def skill(name: str, body: str = "Body.\n", extra: str = "") -> str:
     return f"---\nname: {name}\ndescription: Does {name} things.\n{extra}---\n{body}"
 
@@ -32,7 +35,7 @@ def make_repo(tmp_path: Path) -> RepoFactory:
         root = Path(tempfile.mkdtemp(dir=tmp_path))
         defaults = {
             ".claude-plugin/marketplace.json": json.dumps(MARKETPLACE),
-            "tooling/pyproject.toml": "[tool.aisd]\ncontext_budget_tokens = 2000\n",
+            "tooling/pyproject.toml": TOOL_CONFIG,
             "plugins/core/.claude-plugin/plugin.json": json.dumps({"name": "core"}),
         }
         for relative, content in (defaults | files).items():
