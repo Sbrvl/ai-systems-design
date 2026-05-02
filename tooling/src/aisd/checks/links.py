@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from aisd.finding import Finding
-from aisd.repo import tracked_files
+from aisd.repo import read_text, tracked_files
 
 CHECK_ID = "links"
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
@@ -13,6 +13,8 @@ HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
 LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 INLINE_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+# shortcut: also strips comments inside code fences, which only hides links there.
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
@@ -48,23 +50,31 @@ def broken(root: Path, source: Path, target: str) -> str | None:
     """Why a relative link target does not resolve, or None if it does."""
     path, _, anchor = target.partition("#")
     path = unquote(path)
-    resolved = (root if path.startswith("/") else source.parent) / path.lstrip("/")
+    if not path:
+        resolved = source
+    else:
+        base = root if path.startswith("/") else source.parent
+        resolved = (base / path.lstrip("/")).resolve()
+    if not resolved.is_relative_to(root.resolve()):
+        return f"link target {target} points outside the repository"
     if not resolved.exists():
         return f"link target {target} does not exist"
     if (
         anchor
         and resolved.is_file()
         and resolved.suffix == ".md"
-        and anchor not in heading_slugs(resolved.read_text())
+        and anchor not in heading_slugs(read_text(resolved))
     ):
-        return f"anchor #{anchor} matches no heading in {resolved.relative_to(root).as_posix()}"
+        where = resolved.relative_to(root.resolve()).as_posix()
+        return f"anchor #{anchor} matches no heading in {where}"
     return None
 
 
 def check_file(root: Path, relative: Path) -> list[Finding]:
     source = root / relative
     findings = []
-    for number, line in prose_lines(source.read_text()):
+    text = HTML_COMMENT.sub(lambda comment: "\n" * comment[0].count("\n"), read_text(source))
+    for number, line in prose_lines(text):
         for link in LINK.finditer(INLINE_CODE.sub("", line)):
             if SCHEME.match(link[1]):
                 continue

@@ -1,7 +1,11 @@
+import subprocess
+
+import pytest
 from conftest import RepoFactory
 
 from aisd.checks import links
 from aisd.checks.links import heading_slugs
+from aisd.repo import RepoError
 
 
 def test_slugs_follow_github_rules() -> None:
@@ -52,3 +56,29 @@ def test_untracked_files_are_ignored(make_repo: RepoFactory) -> None:
     root = make_repo({})
     (root / "scratch.md").write_text("[x](missing.md)\n")
     assert links.check(root) == []
+
+
+def test_same_file_anchor_is_checked(make_repo: RepoFactory) -> None:
+    root = make_repo({"README.md": "# Readme\n[top](#readme) [bad](#nope)\n"})
+    [finding] = links.check(root)
+    assert "#nope" in finding.message
+
+
+def test_link_leaving_the_repo_is_a_finding(make_repo: RepoFactory) -> None:
+    root = make_repo({"README.md": "[out](../outside.md#a)\n"})
+    (root.parent / "outside.md").write_text("# A\n")
+    [finding] = links.check(root)
+    assert "outside the repository" in finding.message
+
+
+def test_links_in_html_comments_are_ignored(make_repo: RepoFactory) -> None:
+    root = make_repo({"README.md": "<!--\n[x](missing.md)\n-->\n<!-- [y](gone.md) -->\n"})
+    assert links.check(root) == []
+
+
+def test_non_utf8_markdown_is_a_clean_error(make_repo: RepoFactory) -> None:
+    root = make_repo({})
+    (root / "latin.md").write_bytes(b"caf\xe9\n")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    with pytest.raises(RepoError, match="not valid UTF-8"):
+        links.check(root)

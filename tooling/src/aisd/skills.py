@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from aisd.repo import read_text
+
 FRONTMATTER = re.compile(r"\A---\n(?P<yaml>.*?)^---[ \t]*$\n?", re.DOTALL | re.MULTILINE)
 
 
@@ -37,7 +39,7 @@ def skill_paths(root: Path) -> list[Path]:
 
 
 def read_skill(path: Path) -> Skill:
-    text = path.read_text()
+    text = read_text(path)
     match = FRONTMATTER.match(text)
     if match is None:
         return Skill(path, None, text, 1)
