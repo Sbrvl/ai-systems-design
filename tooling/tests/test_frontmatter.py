@@ -9,7 +9,10 @@ def messages(make_repo: RepoFactory, name: str, content: str) -> list[str]:
 
 
 def test_valid_skill_passes(make_repo: RepoFactory) -> None:
-    extra = "when_to_use: Use it.\nargument-hint: '[file]'\nallowed-tools: Read\n"
+    extra = (
+        "when_to_use: Use it.\nargument-hint: '[file]'\nallowed-tools: [Read, Grep]\n"
+        "disable-model-invocation: 'yes'\neffort: high\nmetadata: {owner: me}\n"
+    )
     assert messages(make_repo, "good-skill", skill("good-skill", extra=extra)) == []
 
 
@@ -52,3 +55,18 @@ def test_combined_listing_limit(make_repo: RepoFactory) -> None:
     extra = f"when_to_use: {'y' * 1600}\n"
     [message] = messages(make_repo, "wordy", skill("wordy", extra=extra))
     assert "1536" in message
+
+
+def test_optional_keys_are_type_checked(make_repo: RepoFactory) -> None:
+    extra = "allowed-tools: 42\neffort: extreme\ndisable-model-invocation: maybe\n"
+    found = messages(make_repo, "typed", skill("typed", extra=extra))
+    assert {m.split(".")[0].split(":")[0] for m in found} == {
+        "allowed-tools",
+        "effort",
+        "disable-model-invocation",
+    }
+
+
+def test_bom_and_crlf_are_accepted(make_repo: RepoFactory) -> None:
+    content = "\ufeff---\r\nname: crlf\r\ndescription: Does it.\r\n---\r\nBody\r\n"
+    assert messages(make_repo, "crlf", content) == []

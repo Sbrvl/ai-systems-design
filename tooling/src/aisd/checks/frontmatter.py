@@ -1,6 +1,6 @@
 import re
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -27,13 +27,24 @@ class SkillFrontmatter(BaseModel):
     name: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     description: str = Field(min_length=1, max_length=1024)
     when_to_use: str | None = None
-
-    @model_validator(mode="before")
-    @classmethod
-    def drop_optional_keys(cls, data: object) -> object:
-        if isinstance(data, dict):
-            return {key: value for key, value in data.items() if key not in OPTIONAL_KEYS}
-        return data
+    # The other keys Claude Code documents for SKILL.md, typed as its docs give them.
+    argument_hint: str | None = Field(None, alias="argument-hint")
+    arguments: str | list[str] | None = None
+    disable_model_invocation: bool | None = Field(None, alias="disable-model-invocation")
+    user_invocable: bool | None = Field(None, alias="user-invocable")
+    allowed_tools: str | list[str] | None = Field(None, alias="allowed-tools")
+    disallowed_tools: str | list[str] | None = Field(None, alias="disallowed-tools")
+    model: str | None = None
+    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
+    context: Literal["fork"] | None = None
+    agent: str | None = None
+    background: bool | None = None
+    hooks: dict[str, object] | None = None
+    paths: str | list[str] | None = None
+    shell: Literal["bash", "powershell"] | None = None
+    license: str | None = None
+    compatibility: str | None = Field(None, max_length=500)
+    metadata: dict[str, object] | None = None
 
     @field_validator("name")
     @classmethod
