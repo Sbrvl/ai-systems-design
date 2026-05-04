@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from ipaddress import ip_address, ip_network
 from pathlib import Path
 
+from aisd import report
 from aisd.finding import Finding
 from aisd.repo import tracked_files
 
@@ -12,7 +13,7 @@ DENYLIST_ENV = "AISD_PII_DENYLIST"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 ALLOWED_EMAIL_DOMAINS = ("@example.com", "@example.org", "@test.com", "@users.noreply.github.com")
 ALLOWED_EMAILS = frozenset({"noreply@anthropic.com"})
-HOME_PATH = re.compile(r"/(?:Users|home)/([^/\s]+)/")
+HOME_PATH = re.compile(r"(?:/(?:Users|home)/|\b[A-Za-z]:\\Users\\)([\w.-]+)")
 PLACEHOLDER_USERS = frozenset({"name", "you", "user", "..."})
 IPV4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
 ALLOWED_IPS = frozenset({"127.0.0.1", "0.0.0.0"})
@@ -24,11 +25,20 @@ LOCKFILE_SUFFIXES = (".lock", "-lock.json", ".lock.json", "-lock.yaml")
 
 def allowed_email(address: str) -> bool:
     lowered = address.lower()
-    return lowered in ALLOWED_EMAILS or lowered.endswith(ALLOWED_EMAIL_DOMAINS)
+    # git@host is the user of an SSH git remote, not a person
+    return (
+        lowered in ALLOWED_EMAILS
+        or lowered.startswith("git@")
+        or lowered.endswith(ALLOWED_EMAIL_DOMAINS)
+    )
 
 
 def allowed_user(user: str) -> bool:
-    return user in PLACEHOLDER_USERS or (user.startswith("<") and user.endswith(">"))
+    return (
+        user in PLACEHOLDER_USERS
+        or user.rstrip(".") in PLACEHOLDER_USERS
+        or (user.startswith("<") and user.endswith(">"))
+    )
 
 
 def allowed_ip(text: str) -> bool:
@@ -67,6 +77,8 @@ def read_text(path: Path) -> str | None:
 
 def check(root: Path) -> list[Finding]:
     denied = denylist()
+    if denied is None:
+        report.info(f"privacy: skipped: denylist not configured (set {DENYLIST_ENV} to enable it)")
     findings = []
     for relative in tracked_files(root):
         path = root / relative

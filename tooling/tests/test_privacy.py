@@ -38,3 +38,23 @@ def test_denylist_hides_matched_value(
     assert finding.line == 2
     assert "zorblax" not in finding.message.lower()
     assert "AISD_PII_DENYLIST" in finding.message
+
+
+def test_ssh_git_remotes_are_not_emails(make_repo: RepoFactory) -> None:
+    text = f"git clone git{AT}github.com:acme/extras.git\n"
+    assert privacy.check(make_repo({"notes.md": text})) == []
+
+
+def test_home_paths_without_trailing_slash(make_repo: RepoFactory) -> None:
+    windows = "\\".join(["C:", "Users", "jane", "x"])
+    text = f"cd {HOME.removesuffix('/x')}\nat {HOME.replace('Users', 'home')[:-2]}\n{windows}\n"
+    findings = privacy.check(make_repo({"notes.md": text}))
+    assert [f.line for f in findings] == [1, 2, 3]
+
+
+def test_unset_denylist_says_it_was_skipped(
+    make_repo: RepoFactory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("AISD_PII_DENYLIST", raising=False)
+    privacy.check(make_repo({"notes.md": "fine\n"}))
+    assert "skipped: denylist not configured" in capsys.readouterr().out
