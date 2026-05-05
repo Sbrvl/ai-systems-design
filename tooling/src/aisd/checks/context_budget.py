@@ -1,32 +1,27 @@
 import math
-import tomllib
 from pathlib import Path
 
 from aisd.finding import Finding
-from aisd.repo import RepoError
+from aisd.repo import CONFIG_PATH, RepoError, config
 from aisd.skills import SkillError, read_skill, skill_paths
 
 CHECK_ID = "context-budget"
-CONFIG_PATH = Path("tooling/pyproject.toml")
 LISTED_KEYS = ("name", "description", "when_to_use")
 
 
 def budget(root: Path) -> int:
-    try:
-        with (root / CONFIG_PATH).open("rb") as config:
-            value = tomllib.load(config)["tool"]["aisd"]["context_budget_tokens"]
-    except (OSError, tomllib.TOMLDecodeError, KeyError) as exc:
-        raise RepoError(f"cannot read [tool.aisd] context_budget_tokens: {exc}") from exc
+    value = config(root).get("context_budget_tokens")
     if not isinstance(value, int):
         raise RepoError("[tool.aisd] context_budget_tokens must be an integer")
     return value
 
 
 def listed_characters(path: Path) -> int:
+    skill = read_skill(path)
     try:
-        metadata = read_skill(path).metadata()
+        metadata = skill.metadata()
     except SkillError:
-        return 0  # skill-frontmatter reports this skill
+        return len(skill.frontmatter or "")  # skill-frontmatter reports it; count it all meanwhile
     return sum(len(str(metadata.get(key) or "")) for key in LISTED_KEYS)
 
 
