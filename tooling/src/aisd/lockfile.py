@@ -22,6 +22,8 @@ class LockError(Exception):
 
 
 class AddonEntry(BaseModel):
+    repo: str
+    path: str
     sha: str
     skills: list[str]
     commands: list[str] = Field(default_factory=list)
@@ -50,6 +52,10 @@ def github_repo(source: PluginSource) -> str:
     return match[1]
 
 
+def subdir(source: PluginSource) -> str:
+    return (source.path or "").strip("/")
+
+
 def fetch_tree(repo: str, sha: str) -> list[str]:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "aisd"}
     if token := os.environ.get("GITHUB_TOKEN"):
@@ -75,7 +81,13 @@ def addon_entry(name: str, source: PluginSource) -> AddonEntry:
     def names(pattern: re.Pattern[str]) -> list[str]:
         return sorted({m[1] for p in paths if (m := pattern.match(p))})
 
-    return AddonEntry(sha=source.sha, skills=names(SKILL_PATH), commands=names(COMMAND_PATH))
+    return AddonEntry(
+        repo=github_repo(source),
+        path=subdir(source),
+        sha=source.sha,
+        skills=names(SKILL_PATH),
+        commands=names(COMMAND_PATH),
+    )
 
 
 def write_lock(root: Path) -> AddonsLock:

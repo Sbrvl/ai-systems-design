@@ -12,7 +12,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def test_validate_clean_repo(make_repo: RepoFactory, capsys: pytest.CaptureFixture[str]) -> None:
     lock = {
         "generated_from": "marketplace.json",
-        "addons": {"extras": {"sha": "a" * 40, "skills": []}},
+        "addons": {"extras": {"repo": "acme/extras", "path": "", "sha": "a" * 40, "skills": []}},
     }
     root = make_repo(
         {

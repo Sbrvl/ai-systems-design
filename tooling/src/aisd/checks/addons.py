@@ -6,8 +6,8 @@ from pydantic import BaseModel, ValidationError
 
 from aisd.checks.links import prose_lines
 from aisd.finding import Finding
-from aisd.lockfile import LOCK_PATH, AddonsLock
-from aisd.repo import RepoError, config, load_marketplace, read_text, relative
+from aisd.lockfile import LOCK_PATH, AddonsLock, LockError, github_repo, subdir
+from aisd.repo import PluginSource, RepoError, config, load_marketplace, read_text, relative
 from aisd.skills import SkillError, read_skill, skill_paths
 
 CHECK_ID = "addons"
@@ -63,8 +63,21 @@ def builtin_commands(root: Path) -> set[str]:
     return set(value)
 
 
+def identity(repo: str, path: str, sha: str) -> str:
+    return f"{repo}{'/' + path if path else ''} sha {sha[:12]}"
+
+
+def pinned_identity(source: PluginSource) -> str | None:
+    """What the lock entry must match, or None when the source cannot be locked."""
+    try:
+        return identity(github_repo(source), subdir(source), source.sha or "")
+    except LockError:
+        return None  # the not-pinned finding or `aisd addons lock` reports it
+
+
 def lock_findings(root: Path, lock: AddonsLock) -> list[Finding]:
-    pinned = {name: source.sha for name, source in load_marketplace(root).addons().items()}
+    sources = load_marketplace(root).addons()
+    pinned = {name: source.sha for name, source in sources.items()}
     problems = [
         f"add-on '{name}' is not pinned to a 40-character commit sha in marketplace.json"
         for name, sha in pinned.items()
@@ -81,10 +94,12 @@ def lock_findings(root: Path, lock: AddonsLock) -> list[Finding]:
         if name not in pinned
     ]
     problems += [
-        f"add-on '{name}' sha {entry.sha[:12]} differs from marketplace.json "
-        f"{(pinned[name] or '')[:12]}; {RELOCK}"
+        f"add-on '{name}' is locked as {locked} but marketplace.json has {expected}; {RELOCK}"
         for name, entry in lock.addons.items()
-        if name in pinned and pinned[name] and entry.sha != pinned[name]
+        if name in sources
+        and pinned[name]
+        and (expected := pinned_identity(sources[name]))
+        and expected != (locked := identity(entry.repo, entry.path, entry.sha))
     ]
     return [Finding(CHECK_ID, LOCK_PATH.as_posix(), 1, problem) for problem in problems]
 
@@ -123,9 +138,13 @@ def reference_findings(root: Path, lock: AddonsLock) -> list[Finding]:
     return findings
 
 
+def load_lock(root: Path) -> AddonsLock:
+    return AddonsLock.model_validate_json(read_text(root / LOCK_PATH))
+
+
 def check(root: Path) -> list[Finding]:
     try:
-        lock = AddonsLock.model_validate_json(read_text(root / LOCK_PATH))
+        lock = load_lock(root)
     except FileNotFoundError:
         return [Finding(CHECK_ID, LOCK_PATH.as_posix(), 1, f"missing; {RELOCK}")]
     except ValidationError as exc:

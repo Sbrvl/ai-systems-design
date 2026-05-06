@@ -8,6 +8,7 @@ import pytest
 from conftest import RepoFactory
 
 from aisd import lockfile
+from aisd.checks import addons
 
 MARKETPLACE = {
     "plugins": [
@@ -64,8 +65,20 @@ def test_lock_is_deterministic(make_repo: RepoFactory, monkeypatch: pytest.Monke
     written = (root / ".claude-plugin/addons.lock.json").read_text()
     assert json.loads(written) == {
         "addons": {
-            "nested": {"commands": [], "sha": "2" * 40, "skills": ["inner"]},
-            "solo": {"commands": ["sync"], "sha": "1" * 40, "skills": ["alpha", "zeta"]},
+            "nested": {
+                "commands": [],
+                "path": "plugins/nested",
+                "repo": "acme/mono",
+                "sha": "2" * 40,
+                "skills": ["inner"],
+            },
+            "solo": {
+                "commands": ["sync"],
+                "path": "",
+                "repo": "acme/solo",
+                "sha": "1" * 40,
+                "skills": ["alpha", "zeta"],
+            },
         },
         "generated_from": "marketplace.json",
     }
@@ -91,3 +104,17 @@ def test_unpinned_addon_is_not_locked(make_repo: RepoFactory) -> None:
     root = make_repo({".claude-plugin/marketplace.json": json.dumps(marketplace)})
     with pytest.raises(lockfile.LockError, match="'loose' is not pinned"):
         lockfile.write_lock(root)
+
+
+def test_changed_subdir_path_with_same_sha_is_stale(
+    make_repo: RepoFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = make_repo({".claude-plugin/marketplace.json": json.dumps(MARKETPLACE)})
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    lockfile.write_lock(root)
+    assert addons.lock_findings(root, addons.load_lock(root)) == []
+    moved = json.loads(json.dumps(MARKETPLACE))
+    moved["plugins"][2]["source"]["path"] = "plugins/renamed"
+    (root / ".claude-plugin/marketplace.json").write_text(json.dumps(moved))
+    [finding] = addons.lock_findings(root, addons.load_lock(root))
+    assert "plugins/renamed" in finding.message

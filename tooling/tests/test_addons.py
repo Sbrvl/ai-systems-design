@@ -6,7 +6,9 @@ from aisd.checks import addons
 
 LOCK = {
     "generated_from": "marketplace.json",
-    "addons": {"extras": {"sha": "a" * 40, "skills": ["fetch-it"]}},
+    "addons": {
+        "extras": {"repo": "acme/extras", "path": "", "sha": "a" * 40, "skills": ["fetch-it"]}
+    },
 }
 
 
@@ -44,7 +46,7 @@ def test_frontmatter_references_are_not_checked(make_repo: RepoFactory) -> None:
 def test_sha_mismatch_and_missing_addon(make_repo: RepoFactory) -> None:
     stale = {
         "generated_from": "marketplace.json",
-        "addons": {"extras": {"sha": "b" * 40, "skills": []}},
+        "addons": {"extras": {"repo": "acme/extras", "path": "", "sha": "b" * 40, "skills": []}},
     }
     [message] = repo_with(make_repo, "Body.\n", stale)
     assert "sha" in message
@@ -83,7 +85,15 @@ def test_builtins_and_declared_aliases_pass(make_repo: RepoFactory) -> None:
 def test_commands_are_invocable(make_repo: RepoFactory) -> None:
     lock = {
         "generated_from": "marketplace.json",
-        "addons": {"extras": {"sha": "a" * 40, "skills": [], "commands": ["diagram"]}},
+        "addons": {
+            "extras": {
+                "repo": "acme/extras",
+                "path": "",
+                "sha": "a" * 40,
+                "skills": [],
+                "commands": ["diagram"],
+            }
+        },
     }
     root = make_repo(
         {
@@ -131,3 +141,13 @@ def test_namespaced_reference_must_match_its_plugin(make_repo: RepoFactory) -> N
     assert "plugin 'core' has no skill 'fetch-it'" in wrong_plugin
     [unknown] = repo_with(make_repo, "Use /nowhere:main.\n")
     assert "unknown plugin 'nowhere'" in unknown
+
+
+def test_moved_source_with_same_sha_is_stale(make_repo: RepoFactory) -> None:
+    moved = {
+        "generated_from": "marketplace.json",
+        "addons": {"extras": {"repo": "acme/old", "path": "", "sha": "a" * 40, "skills": []}},
+    }
+    [message] = repo_with(make_repo, "Body.\n", moved)
+    assert "acme/old" in message
+    assert "acme/extras" in message

@@ -2,6 +2,8 @@
   "addons": {
     "firecrawl-lean": {
       "commands": [],
+      "path": "",
+      "repo": "alexsmedile/firecrawl-lean",
       "sha": "df1dce612dc38883447925add0c0203a5b129463",
       "skills": [
         "firecrawl-lean"
@@ -9,6 +11,8 @@
     },
     "hormozi-skills": {
       "commands": [],
+      "path": "",
+      "repo": "alexsmedile/hormozi-skills",
       "sha": "910545c278d999cff14fd6d543f3df34ec0bbe4d",
       "skills": [
         "audit-offer",
@@ -33,6 +37,8 @@
     },
     "marketing-skills": {
       "commands": [],
+      "path": "",
+      "repo": "coreyhaines31/marketingskills",
       "sha": "90606af73c0848bc7d86e011a2e305c83961e0b3",
       "skills": [
         "ab-testing",
@@ -92,6 +98,8 @@
     },
     "miro": {
       "commands": [],
+      "path": "claude-plugins/miro",
+      "repo": "miroapp/miro-ai",
       "sha": "a47127f066470daa05f8c9df8535646349764870",
       "skills": [
         "miro-code-explain-on-board",
@@ -101,6 +109,8 @@
     },
     "thinking-skills": {
       "commands": [],
+      "path": "",
+      "repo": "tjboudreaux/cc-thinking-skills",
       "sha": "7b8fece345dfaa11773be7152ccd194589cb5437",
       "skills": [
         "thinking-bounded-rationality",
