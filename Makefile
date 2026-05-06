@@ -5,7 +5,7 @@ UV_RUN := uv run --project tooling
 
 dev:
 	cd tooling && uv sync
-	uvx pre-commit install
+	uvx pre-commit@4.7.0 install
 
 lint:
 	cd tooling && uv run ruff check . && uv run ruff format --check . && uv run mypy --strict
