@@ -4,9 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import RepoFactory, skill
 
-from aisd.checks import CHECKS
-from aisd.cli import main
-from aisd.finding import Finding
+from aisd.cli import main, validate
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,7 +38,5 @@ def test_validate_outside_a_marketplace(tmp_path: Path, capsys: pytest.CaptureFi
     assert "marketplace.json" in capsys.readouterr().err
 
 
-def test_every_check_runs_on_the_real_repo() -> None:
-    for check in CHECKS:
-        findings = check(REPO_ROOT)
-        assert all(isinstance(finding, Finding) for finding in findings)
+def test_the_real_repo_is_clean() -> None:
+    assert validate(REPO_ROOT) == 0
