@@ -82,3 +82,25 @@ def test_non_utf8_markdown_is_a_clean_error(make_repo: RepoFactory) -> None:
     subprocess.run(["git", "add", "-A"], cwd=root, check=True)
     with pytest.raises(RepoError, match="not valid UTF-8"):
         links.check(root)
+
+
+def test_longer_fence_holds_a_shorter_one(make_repo: RepoFactory) -> None:
+    text = "````md\n```\n[x](missing.md)\n```\n````\n~~~\n```\n[y](gone.md)\n~~~\n"
+    assert links.check(make_repo({"README.md": text})) == []
+    closed = make_repo({"README.md": "````\ncode\n`````\n[z](missing.md)\n"})
+    assert len(links.check(closed)) == 1
+
+
+def test_reference_links_are_checked(make_repo: RepoFactory) -> None:
+    root = make_repo(
+        {
+            "README.md": "# Top\n[a][good] [b][Bad] [bad][] [anchor] [plain] [w][web]\n\n"
+            "[good]: docs/guide.md#set-up\n[bad]: missing.md\n[anchor]: #nope\n"
+            "[web]: https://example.com\n",
+            "docs/guide.md": "## Set up\n",
+        }
+    )
+    findings = links.check(root)
+    assert [f.line for f in findings] == [2, 2, 2]
+    assert sum("missing.md" in f.message for f in findings) == 2
+    assert any("#nope" in f.message for f in findings)

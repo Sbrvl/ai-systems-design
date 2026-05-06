@@ -8,27 +8,37 @@ from aisd.finding import Finding
 from aisd.repo import read_text, tracked_files
 
 CHECK_ID = "links"
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
 LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 INLINE_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 # shortcut: also strips comments inside code fences, which only hides links there.
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?")
+# [text][label], [label][] or [label]; inline links are removed before this runs.
+REFERENCE = re.compile(r"\[([^\]]*)\](?:\[([^\]]*)\])?")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 
 
 def prose_lines(text: str) -> Iterator[tuple[int, str]]:
     """Numbered lines outside fenced code blocks."""
-    fence: str | None = None
+    fence = ""  # the opening delimiter while inside a fenced block
     for number, line in enumerate(text.splitlines(), start=1):
         marker = FENCE.match(line)
-        if marker and fence is None:
-            fence = marker[1][0]
-        elif marker and marker[1][0] == fence:
-            fence = None
-        elif fence is None:
-            yield number, line
+        if not fence:
+            if marker:
+                fence = marker[1]
+            else:
+                yield number, line
+        # CommonMark: the closer uses the opener's character, is at least as long, has no info.
+        elif (
+            marker
+            and marker[1][0] == fence[0]
+            and len(marker[1]) >= len(fence)
+            and not marker[2].strip()
+        ):
+            fence = ""
 
 
 def heading_slugs(text: str) -> set[str]:
@@ -70,15 +80,34 @@ def broken(root: Path, source: Path, target: str) -> str | None:
     return None
 
 
+def label(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def targets(line: str, definitions: dict[str, str]) -> Iterator[str]:
+    """Destinations of the inline links and defined reference links on a line."""
+    if DEFINITION.match(line):
+        return
+    code_free = INLINE_CODE.sub("", line)
+    yield from (link[1] for link in LINK.finditer(code_free))
+    for reference in REFERENCE.finditer(LINK.sub("", code_free)):
+        name = reference[2] or reference[1]
+        if (target := definitions.get(label(name))) is not None:
+            yield target
+
+
 def check_file(root: Path, relative: Path) -> list[Finding]:
     source = root / relative
     findings = []
     text = HTML_COMMENT.sub(lambda comment: "\n" * comment[0].count("\n"), read_text(source))
-    for number, line in prose_lines(text):
-        for link in LINK.finditer(INLINE_CODE.sub("", line)):
-            if SCHEME.match(link[1]):
-                continue
-            if reason := broken(root, source, link[1]):
+    lines = list(prose_lines(text))
+    definitions: dict[str, str] = {}
+    for _, line in lines:
+        if definition := DEFINITION.match(line):
+            definitions.setdefault(label(definition[1]), definition[2])
+    for number, line in lines:
+        for target in targets(line, definitions):
+            if not SCHEME.match(target) and (reason := broken(root, source, target)):
                 findings.append(Finding(CHECK_ID, relative.as_posix(), number, reason))
     return findings
 
