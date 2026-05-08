@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
     "pydantic>=2.14",
+    "pydantic-settings>=2.16",
     "pyyaml>=6.0.3",
 ]
 
@@ -25,6 +26,11 @@ builtin_commands = [
     "permissions", "plugin", "pr-comments", "release-notes", "resume", "review", "rewind",
     "security-review", "status", "statusline", "usage",
 ]
+
+# Minimum pass rate per skill for `aisd evals run`, as "skill-name = 0.8".
+# Skills not listed here must reach 0.67. With 3 runs per case that tolerates about one
+# failed grader check in three (see docs/evals.md, "Flake budget").
+[tool.aisd.thresholds]
 
 [tool.ruff]
 line-length = 100
@@ -50,6 +56,6 @@ dev = [
     "mypy>=1.20.1",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
-    "ruff>=0.15.14",
+    "ruff>=0.15.11",
     "types-pyyaml>=6.0.12.20261217",
 ]

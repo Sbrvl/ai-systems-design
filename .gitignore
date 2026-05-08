@@ -24,6 +24,7 @@ service-account*.json
 
 # Eval run output (aggregates are kept in evals/history.jsonl)
 **/evals/results/
+/evals/reports/
 
 # Data dumps
 /data/
@@ -35,6 +36,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.coverage
 node_modules/
 dist/
 .astro/

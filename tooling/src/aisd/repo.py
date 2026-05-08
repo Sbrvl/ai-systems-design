@@ -78,5 +78,20 @@ def tracked_files(root: Path) -> list[Path]:
     return [Path(name) for name in result.stdout.split("\0") if name]
 
 
+def head_sha(root: Path) -> str:
+    try:
+        result = subprocess.run(
+            # --exclude=* ignores tags, so this is the short sha, plus -dirty for local edits.
+            ["git", "describe", "--always", "--dirty", "--exclude=*"],
+            cwd=root,
+            capture_output=True,
+            check=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RepoError(f"git describe (rev-parse of HEAD) failed in {root}: {exc}") from exc
+    return result.stdout.strip()
+
+
 def relative(root: Path, path: Path) -> str:
     return path.relative_to(root).as_posix()

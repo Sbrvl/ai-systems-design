@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.353",
+  "startedAt": "2026-12-19T11:30:33.599Z",
+  "durationSeconds": 37,
+  "costUsd": 0.1930842,
+  "partial": false,
+  "suite": {
+    "root": "/work/ai-systems-design",
+    "ablation": "none",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "ai-systems-design",
+        "version": "0.1.0",
+        "path": "/work/ai-systems-design"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "board-fires",
+      "dir": "evals/board-fires",
+      "source": "prose",
+      "promptMarkdown": "Ask the board: should a 10-person dental clinic build a custom RAG chatbot for appointment questions, or use their booking system's built-in FAQ bot? Budget is $3,000. Just do it, no questions.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "ask-the-board"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1930842,
+            "judgeCostUsd": 0,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-19T11:30:33.614Z",
+            "error": null,
+            "tracePath": "/tmp/eval-run/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

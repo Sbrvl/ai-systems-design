@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from conftest import RepoFactory, skill
 
-from aisd.cli import main, validate
+from aisd.cli import main
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,4 +39,4 @@ def test_validate_outside_a_marketplace(tmp_path: Path, capsys: pytest.CaptureFi
 
 
 def test_the_real_repo_is_clean() -> None:
-    assert validate(REPO_ROOT) == 0
+    assert main(["validate", "--root", str(REPO_ROOT)]) == 0
